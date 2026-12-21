@@ -85,8 +85,9 @@ Estados de un libro en la API (los mismos de `producto.md`):
 
 - **Dónde:** un único fichero SQLite en la máquina del lector. Su ruta se puede cambiar con una
   variable de entorno, y por defecto está en una carpeta que git ignora.
-- **Qué:** por libro, su identificador, título, autor, fecha de lectura (o nada si está pendiente) y
-  el momento en que se añadió, que da el orden de los pendientes.
+- **Qué:** por libro, su identificador, título, autor, fecha de lectura (o nada si está pendiente),
+  el momento en que se añadió, que da el orden de los pendientes, y el momento en que se marcó como
+  leído, que desempata los leídos con la misma fecha.
 - **Formato:** las fechas, en `AAAA-MM-DD`; los textos, en UTF-8.
 - **Sin datos personales:** solo lo que escribe el propio lector. Los tests usan siempre un fichero
   propio y temporal, nunca el del lector.

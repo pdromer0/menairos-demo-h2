@@ -20,9 +20,10 @@ Lo que construye T-01 y usan todas las demás.
   una carpeta del proyecto que git ignora. Si no existe, se crea vacío.
 - **API:** las cinco rutas, sus errores y la tabla de estados del libro, tal como las define
   `diseno.md` §API, sin añadir ni quitar nada.
-- **Web:** si existe la web construida (la carpeta que deja `npm run build`), el servicio la sirve en
-  `/`, y cualquier ruta que no empiece por `/api` devuelve su `index.html`. Si no existe, `/` responde
-  404 con un texto que dice que falta construir la web.
+- **Web:** si existe la web construida (la carpeta que deja `npm run build`), el servicio sirve sus
+  ficheros tal cual, y cualquier otra ruta que no empiece por `/api` ni sea uno de esos ficheros
+  devuelve su `index.html`. Si no existe, `/` responde 404 con un texto que dice que falta construir la
+  web.
 - **Fechas en los tests:** «hoy» se puede fijar en los tests, que nunca dependen del reloj real.
 
 ## Página principal
@@ -31,7 +32,7 @@ Lo que construye T-02 y amplían T-03 y T-04. Hay una sola página, en `/`, con 
 abajo:
 
 1. El encabezado «Mis lecturas» y el recuento: «Este año llevas N libros leídos» (en singular, «1
-   libro leído»), con el `total` de `GET /api/resumen`.
+   libro leído»), con el `leidos` de `GET /api/resumen`.
 2. El formulario para añadir (lo añade T-03).
 3. «Pendientes»: cada libro con su título, su autor y el botón «Marcar como leído».
 4. «Leídos»: cada libro con su título, su autor, su fecha de lectura en `DD/MM/AAAA` y el botón
@@ -50,7 +51,7 @@ mostrando los anteriores; la primera vez, muestra «Cargando…».
 
 | Estado | Llegan los datos, con algún libro | Llegan los datos, sin ningún libro | Falla la carga | Se pulsa «Reintentar» | Se pulsa «Marcar como leído» o «Devolver a pendiente» | El cambio se guarda (200) | El cambio no se guarda (404 u otro fallo) | Se añade un libro |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Cargando | Muestra el recuento y las dos listas; pasa a Con datos | Muestra el recuento y «Aún no hay libros. Añade el primero»; pasa a Vacía | Muestra «No se pudieron cargar tus libros» y el botón «Reintentar»; pasa a Con error | Se ignora; sigue en Cargando | Se ignora, porque los botones están desactivados; sigue en Cargando | Se ignora; sigue en Cargando | Se ignora; sigue en Cargando | Pide los datos otra vez cuando acabe la carga en curso; sigue en Cargando |
+| Cargando | Si se anotó un alta durante esta carga, pide los datos otra vez sin mostrar este resultado; sigue en Cargando. Si no, muestra el recuento y las dos listas; pasa a Con datos | Si se anotó un alta durante esta carga, pide los datos otra vez sin mostrar este resultado; sigue en Cargando. Si no, muestra el recuento y «Aún no hay libros. Añade el primero»; pasa a Vacía | Si se anotó un alta durante esta carga, pide los datos otra vez sin mostrar este resultado; sigue en Cargando. Si no, muestra «No se pudieron cargar tus libros» y el botón «Reintentar»; pasa a Con error | Se ignora; sigue en Cargando | Se ignora, porque los botones están desactivados; sigue en Cargando | Se ignora; sigue en Cargando | Se ignora; sigue en Cargando | Anota que hay que pedir los datos otra vez al acabar la carga en curso; sigue en Cargando |
 | Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora, porque no hay libros; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Pide los datos; pasa a Cargando |
 | Con datos | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Envía el cambio de ese libro y desactiva los botones de las listas; pasa a Guardando | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Pide los datos; pasa a Cargando |
 | Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora, porque los botones están desactivados; sigue en Guardando | Pide los datos; pasa a Cargando | Muestra junto al libro «Ese libro ya no existe» (404) o «No se pudo guardar el cambio. Inténtalo de nuevo» (otro fallo) y pide los datos; pasa a Cargando | Pide los datos cuando se resuelva el cambio; sigue en Guardando |
@@ -75,8 +76,16 @@ pulsar «Añadir». Un campo «vacío» es el que está vacío o solo tiene espa
 ## Título con el año
 
 Lo que cambia T-04. T-02 deja el `<title>` de la página principal en «Mis lecturas». T-04 lo cambia
-a «Mis lecturas · AAAA», con el `anio` de `GET /api/resumen`. Mientras esa respuesta no ha llegado,
-o si falla, el título sigue siendo «Mis lecturas».
+a «Mis lecturas · AAAA», con el `anio` de `GET /api/resumen`. Mientras no ha llegado ninguna
+respuesta, o si falla antes de que llegue alguna, el título sigue siendo «Mis lecturas»; una vez
+puesto el año, se conserva mientras se vuelve a pedir el resumen y si esa petición falla.
+
+### Estados del título
+
+| Estado | Se pide el resumen | Llega la respuesta | Falla la petición |
+| --- | --- | --- | --- |
+| Sin año | Sigue «Mis lecturas»; sigue en Sin año | Pone «Mis lecturas · AAAA» con su `anio`; pasa a Con año | Sigue «Mis lecturas»; sigue en Sin año |
+| Con año | Conserva el título con el año; sigue en Con año | Pone el `anio` de esa respuesta; sigue en Con año | Conserva el último año recibido; sigue en Con año |
 
 ## Validación funcional
 
@@ -90,7 +99,7 @@ o si falla, el título sigue siendo «Mis lecturas».
 - ✅ Los tests de navegador de humo pasan — `npm run test:e2e`
 - 👁 Con un fichero de datos nuevo (`MIS_LECTURAS_DATOS`), tras `npm run build` y `uv run
   mis-lecturas`, Pedro abre `http://127.0.0.1:8000`: ve «Aún no hay libros», el recuento a 0 y el
-  título «Mis lecturas · 2026» (el año en curso).
+  título «Mis lecturas · AAAA», con AAAA el año en curso de la máquina.
 - 👁 Añade dos libros, marca uno como leído y ve un pendiente, un leído con la fecha de hoy y el
   recuento a 1.
 - 👁 Para y vuelve a arrancar el servicio: los dos libros, el estado y la fecha siguen igual. Devuelve

@@ -7,9 +7,9 @@
 - **Tiempo de Pedro:** 20 min (medido: cota superior)
 - **Vueltas:** 0
 - **Pasadas:** 0
-- **Hallazgos:** 13 (ya-cubierto 1, refuerza 2, contradiccion-interna 5, mejora 2, alcance-coste-autonomia 3)
+- **Hallazgos:** 13 (ya-cubierto 1, refuerza 2, contradiccion-interna 4, mejora 3, alcance-coste-autonomia 3)
 - **Hallazgos que le llegaron a Pedro:** 3
-- **Revocado por Pedro:** 0 de 1 (0 %)
+- **Revocado por Pedro:** 0 de 9 (0 %)
 
 ## De Pedro
 
@@ -80,77 +80,103 @@
   **Mirar:** sin revisión completa
   **Estado:** descartado: No hay nada que decidir aparte. docs/producto.md, CU-02, ya fija que la fecha es siempre la de hoy, y al resolver V1-R-11 se quita el criterio de T-02 que pedía elegirla. T-02 no espera a ningún cambio del contrato.
 
-## Sin resolver
+### refuerza
+
+- **V1-R-04** · `docs/specs/hito-1.md` § Estados de la página
+  **Clase:** refuerza
+  **Bloqueante:** B1
+  **Qué pasa:** (B1) La celda Cargando × «Se añade un libro» exige otra carga al terminar la actual, pero las tres celdas que resuelven esa carga llevan incondicionalmente a Con datos, Vacía o Con error. En esos estados se ignoran las respuestas de la segunda carga. El libro recién añadido puede quedar invisible pese al 201.
+  **Cambio:** En docs/specs/hito-1.md, §Estados de la página, fila Cargando, la celda «Se añade un libro» ahora dice: «Anota que hay que pedir los datos otra vez al acabar la carga en curso; sigue en Cargando». Las tres celdas que cierran la carga empiezan ahora así: «Si se anotó un alta durante esta carga, pide los datos otra vez sin mostrar este resultado; sigue en Cargando. Si no, …», y siguen con su texto de antes (pasan a Con datos, Vacía o Con error). Ninguna celda queda vacía.
+  **Apoyo:** Regla de contenido 4 (la tabla de estados tiene que cubrir cada evento y decir a qué estado va) y docs/diseno.md, §Web («lo que enseña es siempre lo que devuelve la API»).
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+- **V1-R-08** · `docs/specs/hito-1.md` § Título con el año
+  **Clase:** refuerza
+  **Bloqueante:** no
+  **Qué pasa:** Falta la tabla de estados del título. El texto distingue el título base y el título con año, pero no aclara qué ocurre cuando, después de mostrar el año, se vuelve a pedir el resumen y tarda o falla.
+  **Cambio:** En docs/specs/hito-1.md, §Título con el año, la última frase ahora dice: «Mientras no ha llegado ninguna respuesta, o si falla antes de que llegue alguna, el título sigue siendo «Mis lecturas»; una vez puesto el año, se conserva mientras se vuelve a pedir el resumen y si esa petición falla.» Debajo he añadido «### Estados del título», una tabla de dos estados (Sin año y Con año) por tres eventos (se pide el resumen, llega la respuesta, falla la petición), sin celdas vacías. En docs/specs/hito-1.tareas.yaml, en T-04, el segundo criterio ahora dice «Mientras GET /api/resumen no ha respondido nunca, o si falla antes de responder, el <title> sigue siendo «Mis lecturas»; una vez puesto el año, una recarga que tarda o falla lo conserva», y el tercero, «Un test sin navegador comprueba la tabla «Estados del título» en todas sus celdas, con un año fijo en la respuesta simulada». T-04 sigue con 3 criterios.
+  **Apoyo:** Regla de contenido 4: el título tiene dos estados y le faltaba su tabla. Es `refuerza` y no cuenta en el tope de mejoras.
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+
+### contradiccion-interna
 
 - **V1-R-02** · `docs/specs/hito-1.md` § Servicio y API
   **Clase:** contradiccion-interna
   **Bloqueante:** B4
   **Qué pasa:** (B4) Devolver `index.html` en cualquier ruta que no empiece por `/api` incluye las peticiones de los propios archivos JavaScript y CSS de la web construida. Cumplir literalmente ese requisito y el sexto criterio de T-01 impide cargar la aplicación.
-  **Cambio:** En docs/specs/hito-1.md, §Servicio y API, viñeta «Web», escribiría: «si existe la web construida (la carpeta que deja `npm run build`), el servicio sirve sus ficheros tal cual, y cualquier otra ruta que no empiece por `/api` ni sea uno de esos ficheros devuelve su `index.html`. Si no existe, …» (el resto, igual). En docs/specs/hito-1.tareas.yaml, T-01, sexto criterio: «Con la web construida, el servicio sirve sus ficheros tal cual y devuelve su index.html en cualquier otra ruta que no empiece por /api; sin ella, / responde 404 con un texto que dice que falta construir la web.»
-  **Apoyo:** docs/diseno.md, §Servicio («Sirve la web construida en `/`») y §Arquitectura (el servicio sirve la web construida): leído al pie de la letra, el comodín de index.html dejaría la web sin sus ficheros. Se elige la única versión con la que la página carga. Lo que ve el usuario no cambia.
+  **Cambio:** En docs/specs/hito-1.md, §Servicio y API, viñeta «Web», ahora dice: «si existe la web construida (la carpeta que deja `npm run build`), el servicio sirve sus ficheros tal cual, y cualquier otra ruta que no empiece por `/api` ni sea uno de esos ficheros devuelve su `index.html`. Si no existe, `/` responde 404 con un texto que dice que falta construir la web». En docs/specs/hito-1.tareas.yaml, el sexto criterio de T-01 ahora dice: «Con la web construida, el servicio sirve sus ficheros tal cual y devuelve su index.html en cualquier otra ruta que no empiece por /api; sin ella, / responde 404 con un texto que dice que falta construir la web.»
+  **Apoyo:** docs/diseno.md, §Servicio («Sirve la web construida en `/` y la API en `/api`») y §Arquitectura: la web tiene que poder cargarse. Regla 2, B4: tal como estaba, el criterio no se podía cumplir. Se queda la versión que coincide con diseno.md.
   **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
 - **V1-R-03** · `docs/diseno.md` § Datos
   **Clase:** contradiccion-interna
   **Bloqueante:** B1
   **Qué pasa:** (B1) El contrato de `GET /api/libros` exige que, a igual fecha de lectura, aparezca primero el último marcado. Los datos enumerados solo conservan la fecha de lectura y el momento de alta. Dos libros añadidos en el mismo orden y marcados en órdenes opuestos el mismo día resultan indistinguibles para ese desempate tras reiniciar.
-  **Cambio:** En docs/diseno.md, §Datos, viñeta «Qué», escribiría: «por libro, su identificador, título, autor, fecha de lectura (o nada si está pendiente), el momento en que se añadió, que da el orden de los pendientes, y el momento en que se marcó como leído, que desempata los leídos con la misma fecha». En docs/specs/hito-1.tareas.yaml, T-01, quinto criterio, sin añadir otro: «Los libros, sus estados, sus fechas y el orden de las dos listas siguen iguales tras parar y volver a arrancar el servicio sobre el mismo fichero, elegido con MIS_LECTURAS_DATOS, también con dos libros marcados el mismo día en orden contrario al de alta (sale primero el último marcado); ningún test usa el fichero por defecto.»
-  **Apoyo:** docs/diseno.md, §API, `GET /api/libros` («a igual fecha, el último marcado primero») es el contrato único. Se completa §Datos para que lo pueda cumplir y el contrato no cambia. Al juntarlo con un criterio que ya existe, T-01 no pasa de 8 criterios (regla 5).
+  **Cambio:** En docs/diseno.md, §Datos, viñeta «Qué», ahora dice: «por libro, su identificador, título, autor, fecha de lectura (o nada si está pendiente), el momento en que se añadió, que da el orden de los pendientes, y el momento en que se marcó como leído, que desempata los leídos con la misma fecha». En docs/specs/hito-1.tareas.yaml, el quinto criterio de T-01 (no se añade ninguno) ahora dice: «Los libros, sus estados, sus fechas y el orden de las dos listas siguen iguales tras parar y volver a arrancar el servicio sobre el mismo fichero, elegido con MIS_LECTURAS_DATOS, también con dos libros marcados el mismo día en orden contrario al de alta (sale primero el último marcado); ningún test usa el fichero por defecto.»
+  **Apoyo:** docs/diseno.md, §API, `GET /api/libros` («a igual fecha, el último marcado primero»), frente a §Datos, que no guardaba ese momento. Se queda la versión del contrato. docs/producto.md, Criterios de éxito: lo guardado sigue igual tras reiniciar.
   **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-04** · `docs/specs/hito-1.md` § Estados de la página
-  **Clase:** refuerza
-  **Bloqueante:** B1
-  **Qué pasa:** (B1) La celda Cargando × «Se añade un libro» exige otra carga al terminar la actual, pero las tres celdas que resuelven esa carga llevan incondicionalmente a Con datos, Vacía o Con error. En esos estados se ignoran las respuestas de la segunda carga. El libro recién añadido puede quedar invisible pese al 201.
-  **Cambio:** En docs/specs/hito-1.md, §Estados de la página, fila Cargando. La celda «Se añade un libro» pasaría a decir: «Anota que hay que pedir los datos otra vez al acabar la carga en curso; sigue en Cargando». Las tres celdas que cierran la carga empezarían así: «Si se anotó un alta durante esta carga, pide los datos otra vez sin mostrar este resultado; sigue en Cargando. Si no, …», y después iría el texto actual de cada una («Muestra el recuento y las dos listas; pasa a Con datos», «… pasa a Vacía», «… pasa a Con error»). No queda ninguna celda vacía.
-  **Apoyo:** Regla 4 (cada celda dice qué pasa y a qué estado va) y docs/producto.md, CU-01 («El libro aparece en la lista como pendiente»). También T-03, cuarto criterio: con un 201, el libro aparece en los pendientes sin recargar la página.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-06** · `docs/specs/hito-1.tareas.yaml` § T-02
-  **Clase:** mejora
-  **Bloqueante:** no
-  **Qué pasa:** T-02 y T-04 consumen la API, pero ninguna incluye `../diseno.md#api` entre sus referencias. En T-02 ya aparece una discrepancia sobre el nombre del contador en la sección que cita.
-  **Cambio:** En docs/specs/hito-1.tareas.yaml añadiría "../diseno.md#api" a la `especificacion` de T-02 (tras "hito-1.md#estados-de-la-página") y a la de T-04 (tras "hito-1.md#título-con-el-año"). El ancla existe: «### API» en docs/diseno.md. Es la primera de dos mejoras aceptadas en esta vuelta.
-  **Apoyo:** Regla 3: cuesta una línea y evita un fallo probable, como el de `total` frente a `leidos` (V1-R-10). docs/diseno.md, §API, dice que es el «contrato único entre la web y el servicio», y T-03 ya lo cita.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-08** · `docs/specs/hito-1.md` § Título con el año
-  **Clase:** refuerza
-  **Bloqueante:** no
-  **Qué pasa:** Falta la tabla de estados del título. El texto distingue el título base y el título con año, pero no aclara qué ocurre cuando, después de mostrar el año, se vuelve a pedir el resumen y tarda o falla.
-  **Cambio:** En docs/specs/hito-1.md, §Título con el año, cambiaría la última frase por esta: «Mientras no ha llegado ninguna respuesta, o si falla antes de que llegue alguna, el título sigue siendo «Mis lecturas»; una vez puesto el año, se conserva mientras se vuelve a pedir el resumen y si esa petición falla.» Debajo iría «### Estados del título» con esta tabla: - Sin año: si se pide el resumen, sigue «Mis lecturas» y se queda en Sin año. Si llega la respuesta, pone «Mis lecturas · AAAA» con su `anio` y pasa a Con año. Si falla, sigue «Mis lecturas» y se queda en Sin año. - Con año: si se pide el resumen, conserva el título con el año y se queda en Con año. Si llega la respuesta, pone el `anio` de esa respuesta y se queda en Con año. Si falla, conserva el último año recibido y se queda en Con año. En docs/specs/hito-1.tareas.yaml, T-04: el segundo criterio quedaría «Mientras GET /api/resumen no ha respondido nunca, o si falla antes de responder, el <title> sigue siendo «Mis lecturas»; una vez puesto el año, una recarga que tarda o falla lo conserva». El tercero, «Un test sin navegador comprueba la tabla «Estados del título» en todas sus celdas, con un año fijo en la respuesta simulada».
-  **Apoyo:** Regla 4: el título tiene dos estados y le falta su tabla. Se elige conservar el año porque así lo dice docs/specs/hito-1.md, §Estados de la página: «Mientras está en Cargando tras haber mostrado datos, sigue mostrando los anteriores».
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-09** · `docs/specs/hito-1.md` § Validación funcional
-  **Clase:** contradiccion-interna
-  **Bloqueante:** no
-  **Qué pasa:** La comprobación manual fija «Mis lecturas · 2026», aunque T-04 exige el año que devuelve el servicio. A partir de 2027 una implementación correcta dejaría de coincidir con el texto esperado.
-  **Cambio:** En docs/specs/hito-1.md, §Validación funcional, primera comprobación 👁, cambiaría «el título «Mis lecturas · 2026» (el año en curso)» por «el título «Mis lecturas · AAAA», con AAAA el año en curso de la máquina».
-  **Apoyo:** El mismo punto dice «2026» y también «el año en curso», que dejan de coincidir a partir de 2027. Se elige la versión coherente con docs/diseno.md, §API, Invariantes («el año en curso» sale de la fecha local de la máquina del servicio), y con T-04. Hoy es 2026-12-21, así que la comprobación puede hacerse ya en 2027.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
 - **V1-R-10** · `docs/specs/hito-1.md` § Página principal
   **Clase:** contradiccion-interna
   **Bloqueante:** no
   **Qué pasa:** El encabezado toma el recuento de `total`, mientras que `docs/diseno.md` § API define la respuesta de `GET /api/resumen` con `anio` y `leidos`. T-02 remite al primero y T-01 debe respetar el segundo. ¿Qué campo debe usar la web?
-  **Cambio:** En docs/specs/hito-1.md, §Página principal, punto 1, cambiaría «con el `total` de `GET /api/resumen`» por «con el `leidos` de `GET /api/resumen`».
-  **Apoyo:** docs/diseno.md, §API: `GET /api/resumen` devuelve `{"anio": AAAA, "leidos": entero}`, y es el «contrato único» que las tareas citan «sin repetirlo con otras palabras». Lo que ve el usuario no cambia.
+  **Cambio:** En docs/specs/hito-1.md, §Página principal, punto 1, he cambiado «con el `total` de `GET /api/resumen`» por «con el `leidos` de `GET /api/resumen`».
+  **Apoyo:** docs/diseno.md, §API: la respuesta de `GET /api/resumen` es `{"anio": AAAA, "leidos": entero}`, y docs/specs/hito-1.md, §Servicio y API, pide seguirla «sin añadir ni quitar nada». Se queda la versión del contrato y quien usa la web no nota nada.
   **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
 - **V1-R-11** · `docs/specs/hito-1.tareas.yaml` § T-02
   **Clase:** contradiccion-interna
   **Bloqueante:** no
   **Qué pasa:** El último criterio permite elegir una fecha anterior al marcar un libro. CU-02 de `docs/producto.md` prohíbe elegir otra fecha, `docs/diseno.md` § API no admite datos en esa petición y la tabla de la página pasa directamente a Guardando. ¿Se permite elegir la fecha?
-  **Cambio:** En docs/specs/hito-1.tareas.yaml, T-02, quitaría el último criterio («Al pulsar «Marcar como leído», la página pide la fecha de lectura…»). T-02 se queda con 7 criterios y marca con la fecha de hoy, como dice CU-02. El comportamiento del producto definido en docs/producto.md no cambia.
-  **Apoyo:** El criterio contradice tres documentos, que coinciden entre sí: docs/producto.md, CU-02 («no se puede elegir otra»), docs/diseno.md, §API (`POST …/leido` no recibe nada) y docs/specs/hito-1.md, §Servicio y API («sin añadir ni quitar nada»). Tampoco se puede cumplir sin ampliar el contrato. Se elige la versión de producto.md.
+  **Cambio:** En docs/specs/hito-1.tareas.yaml, he quitado el último criterio de T-02 («Al pulsar «Marcar como leído», la página pide la fecha de lectura…»). T-02 se queda con 7 criterios y marca con la fecha de hoy, como dice CU-02.
+  **Apoyo:** Tres documentos coinciden en que la fecha no se elige: docs/producto.md, CU-02 («no se puede elegir otra»); docs/diseno.md, §API (`POST …/leido` no recibe nada); y docs/specs/hito-1.md, §Servicio y API («sin añadir ni quitar nada»). Se queda la versión de producto.md, así que lo que ve el usuario no cambia.
   **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+
+### mejora
+
+- **V1-R-06** · `docs/specs/hito-1.tareas.yaml` § T-02
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** T-02 y T-04 consumen la API, pero ninguna incluye `../diseno.md#api` entre sus referencias. En T-02 ya aparece una discrepancia sobre el nombre del contador en la sección que cita.
+  **Cambio:** En docs/specs/hito-1.tareas.yaml, he añadido "../diseno.md#api" a la `especificacion` de T-02 (después de "hito-1.md#estados-de-la-página") y a la de T-04 (después de "hito-1.md#título-con-el-año"). El ancla existe: «### API» en docs/diseno.md. Es la primera de las dos mejoras aceptadas en esta vuelta.
+  **Apoyo:** Regla de contenido 3: cuesta una línea y evita un fallo probable, como el de `total` frente a `leidos` (V1-R-10). docs/diseno.md, §API, se presenta como el «contrato único entre la web y el servicio», y T-03 ya lo cita.
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+- **V1-R-09** · `docs/specs/hito-1.md` § Validación funcional
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** La comprobación manual fija «Mis lecturas · 2026», aunque T-04 exige el año que devuelve el servicio. A partir de 2027 una implementación correcta dejaría de coincidir con el texto esperado.
+  **Cambio:** En docs/specs/hito-1.md, §Validación funcional, primera comprobación 👁, he cambiado «el título «Mis lecturas · 2026» (el año en curso)» por «el título «Mis lecturas · AAAA», con AAAA el año en curso de la máquina». Es la segunda de las dos mejoras aceptadas en esta vuelta.
+  **Apoyo:** Regla de contenido 3: cuesta una frase y evita un fallo seguro a partir de 2027. docs/diseno.md, §API («el año en curso de la máquina»).
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+
+## Sin resolver
+
+Ninguno.
