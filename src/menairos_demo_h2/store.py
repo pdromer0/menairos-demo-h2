@@ -49,12 +49,15 @@ class BookStore:
             conn.execute(_SCHEMA)
 
     @contextmanager
-    def _transaction(self) -> Iterator[sqlite3.Connection]:
-        """One connection per operation; all or nothing, so a failure changes none."""
+    def _transaction(self, *, write: bool = True) -> Iterator[sqlite3.Connection]:
+        """One connection per operation; all or nothing, so a failure changes none.
+
+        Only writes take the write lock up front; a read never waits for a writer.
+        """
         with closing(
             sqlite3.connect(self._path, timeout=10, isolation_level=None)
         ) as conn:
-            conn.execute("BEGIN IMMEDIATE")
+            conn.execute("BEGIN IMMEDIATE" if write else "BEGIN")
             try:
                 yield conn
             except BaseException:
@@ -91,7 +94,7 @@ class BookStore:
 
         With the same reading date, the book marked last comes first.
         """
-        with self._transaction() as conn:
+        with self._transaction(write=False) as conn:
             pending = conn.execute(
                 f"SELECT {_COLUMNS} FROM books WHERE read_date IS NULL "
                 "ORDER BY added_at, id"
@@ -138,7 +141,7 @@ class BookStore:
 
     def count_read_in_year(self, year: int) -> int:
         """How many books have their reading date in the given calendar year."""
-        with self._transaction() as conn:
+        with self._transaction(write=False) as conn:
             return conn.execute(
                 "SELECT COUNT(*) FROM books WHERE read_date BETWEEN ? AND ?",
                 (f"{year:04d}-01-01", f"{year:04d}-12-31"),

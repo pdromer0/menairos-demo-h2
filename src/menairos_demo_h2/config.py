@@ -11,7 +11,12 @@ DATA_VARIABLE = "MIS_LECTURAS_DATOS"
 
 
 def project_root() -> Path:
-    """Root of the project: the folder that holds ``src/`` and ``web/``."""
+    """Root of the project: the folder that holds ``src/`` and ``web/``.
+
+    The service runs from the source checkout (``uv run mis-lecturas``), which is the
+    only layout where this path is right; a copy installed elsewhere needs
+    ``MIS_LECTURAS_DATOS`` and an explicit ``web_dir``.
+    """
     return Path(__file__).resolve().parents[2]
 
 

@@ -1,6 +1,7 @@
 """Parar y volver a arrancar el servicio sobre el mismo fichero no cambia nada."""
 
 import sqlite3
+import time
 from collections.abc import Callable
 from datetime import date
 from pathlib import Path
@@ -91,6 +92,22 @@ def test_una_peticion_que_falla_no_cambia_el_fichero(
     client.post("/api/libros/999/leido")
     client.delete("/api/libros/999/leido")
     assert foto() == antes
+
+
+def test_leer_las_listas_y_el_resumen_no_espera_a_una_escritura_en_curso(
+    data_file: Path, client: TestClient
+) -> None:
+    libro = client.post("/api/libros", json={"titulo": "Dune", "autor": "A"}).json()
+    escritor = sqlite3.connect(data_file, isolation_level=None)
+    try:
+        escritor.execute("BEGIN IMMEDIATE")  # una escritura sin acabar
+        # Las lecturas no se quedan esperando su bloqueo (el tiempo máximo es de 10 s).
+        inicio = time.monotonic()
+        assert client.get("/api/libros").json()["pendientes"] == [libro]
+        assert client.get("/api/resumen").status_code == 200
+        assert time.monotonic() - inicio < 5
+    finally:
+        escritor.close()
 
 
 def test_el_fichero_por_defecto_cuelga_de_una_carpeta_que_git_ignora() -> None:
