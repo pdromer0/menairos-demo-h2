@@ -1,9 +1,10 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 1
+fase_actual = 2
 
 [fase.1]
-estado = "pendiente"
+estado = "cerrada"
+resumen = "Mis lecturas: mini-web local para una lista única de libros pendientes y leídos y su recuento del año; demo de Menairos sin usuarios reales ni datos personales"
 
 [fase.2]
 estado = "pendiente"
