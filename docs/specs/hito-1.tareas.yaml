@@ -40,6 +40,7 @@ tareas:
       - "La página cumple diseno.md §Aspecto: todo se puede usar con el teclado, el foco se ve siempre y el texto tiene un contraste de al menos 4.5:1 con su fondo."
       - "El <title> de la página principal es «Mis lecturas»."
       - "Un test de navegador de humo, con la API sustituida por respuestas fijas que cumplen el contrato, abre la página, ve un pendiente, un leído y el recuento, y marca el pendiente como leído."
+      - "Al pulsar «Marcar como leído», la página pide la fecha de lectura con la de hoy ya puesta, y el lector puede cambiarla por otra anterior antes de confirmar."
 
   - id: T-03
     titulo: "Añadir libros desde la página principal"

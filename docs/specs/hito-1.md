@@ -31,7 +31,7 @@ Lo que construye T-02 y amplían T-03 y T-04. Hay una sola página, en `/`, con 
 abajo:
 
 1. El encabezado «Mis lecturas» y el recuento: «Este año llevas N libros leídos» (en singular, «1
-   libro leído»), con el `leidos` de `GET /api/resumen`.
+   libro leído»), con el `total` de `GET /api/resumen`.
 2. El formulario para añadir (lo añade T-03).
 3. «Pendientes»: cada libro con su título, su autor y el botón «Marcar como leído».
 4. «Leídos»: cada libro con su título, su autor, su fecha de lectura en `DD/MM/AAAA` y el botón
