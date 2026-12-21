@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 5
+fase_actual = 6
 
 [fase.1]
 estado = "cerrada"
@@ -19,7 +19,8 @@ estado = "cerrada"
 resumen = "Back Python 3.14 + FastAPI/Uvicorn con uv, front React 19 + React Router 8 SPA sobre typescript-node, SQLite con sqlite3; ADR 0001; dependencias fijadas (≥7 días) instaladas en el hito 0 por PR de Pedro; coste 0 en ejecución"
 
 [fase.5]
-estado = "pendiente"
+estado = "cerrada"
+resumen = "Un servicio local en 127.0.0.1 sirve la web construida y la API /api (5 rutas, 422/404, sin autenticación) sobre un fichero SQLite fuera de git; aspecto claro y sobrio con accesibilidad mínima; e2e con API simulada y punta a punta en la validación"
 
 [fase.6]
 estado = "pendiente"
