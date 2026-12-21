@@ -3,11 +3,11 @@
   "hito": 1,
   "validacion": 1,
   "estado": "pasada",
-  "paso": "clasificar",
+  "paso": "aplicar",
   "vueltas": [
     {
       "estado": "pasada",
-      "inicio": null,
+      "inicio": "a8f58ca95d8dcd788fc6eee82d4a04955bc16292",
       "revision": [
         {
           "id": "V1-R-07",
@@ -34,7 +34,9 @@
       ],
       "cuentan": null,
       "evento": null,
-      "aplicar": [],
+      "aplicar": [
+        "V1-R-07"
+      ],
       "paro": false,
       "parte": "decidir",
       "pedro": [
