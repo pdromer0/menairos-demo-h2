@@ -3,7 +3,7 @@
   "hito": 1,
   "validacion": 1,
   "estado": "pasada",
-  "paso": "aplicar",
+  "paso": "revisar",
   "vueltas": [
     {
       "estado": "pasada",
@@ -34,9 +34,7 @@
       ],
       "cuentan": null,
       "evento": null,
-      "aplicar": [
-        "V1-R-07"
-      ],
+      "aplicar": [],
       "paro": false,
       "parte": "decidir",
       "pedro": [
@@ -48,6 +46,17 @@
         "V1-R-25",
         "V1-R-10"
       ]
+    },
+    {
+      "estado": "pasada",
+      "inicio": null,
+      "revision": null,
+      "cuentan": null,
+      "evento": null,
+      "aplicar": [],
+      "paro": false,
+      "parte": "cambios",
+      "pedro": []
     }
   ]
 }

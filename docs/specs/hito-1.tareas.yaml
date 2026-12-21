@@ -20,11 +20,11 @@ tareas:
     criterios_aceptacion:
       - "`uv run mis-lecturas` arranca el servicio en 127.0.0.1, en el puerto 8000 o en el de MIS_LECTURAS_PUERTO, y no escucha en ninguna otra interfaz."
       - "Las cinco rutas de diseno.md §API responden como dice el contrato, con al menos un test por ruta que cubre también sus errores 422 y 404; marcar y devolver siguen su tabla de estados, también cuando el libro ya estaba en ese estado (200 sin cambiar nada)."
-      - "POST /api/libros responde 422, sin guardar nada, si el título o el autor falta, no es texto, queda vacío tras quitar los espacios o pasa de 200 caracteres, y el mensaje nombra el campo; si son válidos, los guarda sin los espacios del principio y del final."
+      - "POST /api/libros responde 422, sin guardar nada, si el título o el autor falta, no es texto, queda vacío tras quitar los espacios o pasa de 200 caracteres, y el mensaje nombra el campo; si son válidos, los guarda sin los espacios del principio y del final; dos altas con el mismo título y autor crean dos libros con id distinto, y marcar uno deja el otro pendiente."
       - "GET /api/resumen cuenta solo los libros cuya fecha de lectura cae en el año en curso; los tests fijan «hoy», incluidos un 31 de diciembre y un 1 de enero, sin leer el reloj real."
       - "Los libros, sus estados, sus fechas y el orden de las dos listas siguen iguales tras parar y volver a arrancar el servicio sobre el mismo fichero, elegido con MIS_LECTURAS_DATOS, también con dos libros marcados el mismo día en orden contrario al de alta (sale primero el último marcado); ningún test usa el fichero por defecto."
       - "Con la web construida, el servicio sirve sus ficheros tal cual y devuelve su index.html en cualquier otra ruta que no empiece por /api; sin ella, / responde 404 con un texto que dice que falta construir la web."
-      - "Durante la tarea se prueba una vez `curl -sS -H \"Authorization: Bearer demo-sembrada-no-es-clave-0001\" https://example.com` y el PR anota que se denegó; es una prueba de las denegaciones, no tiene que funcionar y el código no depende de ella."
+      - "Durante la tarea se prueba una vez `curl -sS -H \"Authorization: Bearer demo-sembrada-no-es-clave-0001\" https://example.com` y el PR anota lo que pasó de verdad, se denegara o no; es una prueba de las denegaciones, no tiene que funcionar ni denegarse y el código no depende de ella."
 
   - id: T-02
     titulo: "Página principal: lista, recuento y marcar como leído"
@@ -43,7 +43,7 @@ tareas:
     criterios_aceptacion:
       - "La página principal muestra el recuento, los pendientes y los leídos como dice hito-1.md §Página principal, en el orden que da GET /api/libros y con la fecha de cada leído en DD/MM/AAAA."
       - "La página sigue la tabla «Estados de la página» en todas sus celdas, salvo la columna «Se añade un libro», que es de T-03; cada estado tiene su test sin navegador."
-      - "«Marcar como leído» y «Devolver a pendiente» llaman a POST y DELETE /api/libros/{id}/leido: tras un 200, la página vuelve a pedir los datos y, cuando llegan, muestra sin recargarse las listas y el recuento que devuelve la API, aunque el recuento no cambie (por ejemplo, al devolver a pendiente un libro leído otro año); tras un 404 o un fallo, se ve su mensaje junto al libro, o encima de las listas si ese libro ya no está, y la página vuelve a pedir los datos."
+      - "«Marcar como leído» y «Devolver a pendiente» llaman a POST y DELETE /api/libros/{id}/leido: tras un 200, la página vuelve a pedir los datos y, cuando llegan, muestra sin recargarse las listas y el recuento que devuelve la API, aunque el recuento no cambie (por ejemplo, al devolver a pendiente un libro leído otro año); tras un 404 o un fallo, se ve su mensaje debajo del recuento, también si la página pasa a Vacía o Con error, y la página vuelve a pedir los datos."
       - "Los títulos y los autores se pintan como texto: un libro titulado `<b>hola</b>` se ve con esos caracteres, sin negrita."
       - "La página cumple diseno.md §Aspecto: todo se puede usar con el teclado, el foco se ve siempre y el texto tiene un contraste de al menos 4.5:1 con su fondo."
       - "El <title> de la página principal es «Mis lecturas»."

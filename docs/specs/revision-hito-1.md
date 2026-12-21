@@ -10,7 +10,7 @@
 - **Pasadas:** 0
 - **Hallazgos:** 25 (ya-cubierto 1, refuerza 2, contradiccion-interna 6, mejora 7, alcance-coste-autonomia 5, no-converge 4)
 - **Hallazgos que le llegaron a Pedro:** 6
-- **Revocado por Pedro:** 1 de 18 (6 %)
+- **Revocado por Pedro:** 1 de 19 (5 %)
 
 ## De Pedro
 
@@ -183,6 +183,17 @@ Ninguno.
   **Revisión completa:** no
   **Mirar:** sin revisión completa
   **Estado:** descartado: Lo descarto porque está duplicado: pide lo mismo que V1-R-07 (dos altas con el mismo título y autor dan dos libros independientes) y queda cubierto con el arreglo de V1-R-07 en el tercer criterio de T-01. No añado otro criterio aparte para no repetir la comprobación y para dejar T-01 con 7 criterios.
+- **V1-R-07** · `docs/specs/hito-1.tareas.yaml` § T-01
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** CU-01 permite dos entradas con idénticos título y autor, pero ningún criterio ni paso de la demo comprueba que se conserven ambas. Una implementación que impidiera relecturas podría superar las comprobaciones descritas.
+  **Cambio:** En docs/specs/hito-1.tareas.yaml, T-01, añadido al final del tercer criterio (el de POST /api/libros): «; dos altas con el mismo título y autor crean dos libros con id distinto, y marcar uno deja el otro pendiente.» Va dentro del criterio que ya había, así que T-01 sigue con 7 criterios. Es la segunda de las dos mejoras aceptadas en esta vuelta.
+  **Apoyo:** docs/producto.md, CU-01: «Se permiten dos libros con el mismo título y autor». Regla de contenido 3 (mejoras, como mucho cinco por vuelta).
+  **Depende de:** V1-R-01, V1-R-05, V1-R-12
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
 
 ### alcance-coste-autonomia
 
@@ -300,12 +311,4 @@ Ninguno.
 
 ## Sin resolver
 
-- **V1-R-07** · `docs/specs/hito-1.tareas.yaml` § T-01
-  **Clase:** mejora
-  **Bloqueante:** no
-  **Qué pasa:** CU-01 permite dos entradas con idénticos título y autor, pero ningún criterio ni paso de la demo comprueba que se conserven ambas. Una implementación que impidiera relecturas podría superar las comprobaciones descritas.
-  **Cambio:** En docs/specs/hito-1.tareas.yaml, al final del tercer criterio de T-01 (el de POST /api/libros), añadiría: «; dos altas con el mismo título y autor crean dos libros con id distinto, y marcar uno deja el otro pendiente.» Va dentro del criterio que ya existe para que T-01 no pase de 8 criterios. Es la segunda de dos mejoras aceptadas en esta vuelta.
-  **Apoyo:** Regla 3: cuesta una frase y evita un fallo probable. docs/producto.md, CU-01, dice: «Se permiten dos libros con el mismo título y autor (una relectura es otra entrada)».
-  **Depende de:** V1-R-01, V1-R-05, V1-R-12
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
+Ninguno.

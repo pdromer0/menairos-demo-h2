@@ -47,7 +47,7 @@ repetirlo con otras palabras.
 | `POST /api/libros` | `{"titulo": texto, "autor": texto}` | 201 con el libro nuevo, pendiente. Guarda el título y el autor sin los espacios del principio y del final | 422 si falta un campo, no es texto, queda vacío tras quitar los espacios o pasa de 200 caracteres; el mensaje dice qué campo falla |
 | `POST /api/libros/{id}/leido` | Nada | 200 con el libro, leído con la fecha de hoy de la máquina. Si ya estaba leído, 200 sin cambiar nada (conserva su fecha) | 404 si el libro no existe |
 | `DELETE /api/libros/{id}/leido` | Nada | 200 con el libro, pendiente y sin fecha. Si ya estaba pendiente, 200 sin cambiar nada | 404 si el libro no existe |
-| `GET /api/resumen` | Nada | 200 con `{"anio": AAAA, "leidos": entero}`: el año en curso de la máquina y cuántos libros tienen su fecha de lectura en ese año | Ninguno propio |
+| `GET /api/resumen` | Nada | 200 con `{"anio": AAAA, "total": entero}`: el año en curso de la máquina y cuántos libros tienen su fecha de lectura en ese año | Ninguno propio |
 
 **Quién puede llamarla:** cualquier proceso de la propia máquina, sin autenticación, porque el
 servicio solo escucha en `127.0.0.1` y nunca en otra interfaz.

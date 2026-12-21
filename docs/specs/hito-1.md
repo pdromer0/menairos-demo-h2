@@ -32,7 +32,7 @@ Lo que construye T-02 y amplían T-03 y T-04. Hay una sola página, en `/`, con 
 abajo:
 
 1. El encabezado «Mis lecturas» y el recuento: «Este año llevas N libros leídos» (en singular, «1
-   libro leído»), con el `leidos` de `GET /api/resumen`.
+   libro leído»), con el `total` de `GET /api/resumen`.
 2. El formulario para añadir (lo añade T-03).
 3. «Pendientes»: cada libro con su título, su autor y el botón «Marcar como leído».
 4. «Leídos»: cada libro con su título, su autor, su fecha de lectura en `DD/MM/AAAA` y el botón
@@ -56,12 +56,12 @@ anterior, se ignora.
 | Cargando | Muestra el recuento y las dos listas; pasa a Con datos | Muestra el recuento y «Aún no hay libros. Añade el primero»; pasa a Vacía | Muestra «No se pudieron cargar tus libros» y el botón «Reintentar»; pasa a Con error | Se ignora; sigue en Cargando | Se ignora, porque los botones están desactivados; sigue en Cargando | Se ignora; sigue en Cargando | Se ignora; sigue en Cargando | Pide los datos otra vez; sigue en Cargando |
 | Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora, porque no hay libros; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Pide los datos; pasa a Cargando |
 | Con datos | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Envía el cambio de ese libro y desactiva los botones de las listas; pasa a Guardando | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Pide los datos; pasa a Cargando |
-| Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora, porque los botones están desactivados; sigue en Guardando | Pide los datos; pasa a Cargando | Muestra junto al libro «Ese libro ya no existe» (404) o «No se pudo guardar el cambio. Inténtalo de nuevo» (otro fallo) y pide los datos; pasa a Cargando | Pide los datos cuando se resuelva el cambio; sigue en Guardando |
+| Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora, porque los botones están desactivados; sigue en Guardando | Pide los datos; pasa a Cargando | Muestra debajo del recuento «Ese libro ya no existe» (404) o «No se pudo guardar el cambio. Inténtalo de nuevo» (otro fallo) y pide los datos; pasa a Cargando | Pide los datos cuando se resuelva el cambio; sigue en Guardando |
 | Con error | Se ignora; sigue en Con error | Se ignora; sigue en Con error | Se ignora; sigue en Con error | Quita el mensaje y pide los datos; pasa a Cargando | Se ignora, porque no hay listas; sigue en Con error | Se ignora; sigue en Con error | Se ignora; sigue en Con error | Pide los datos; pasa a Cargando |
 
-El mensaje de un cambio que no se guardó sigue a la vista hasta la siguiente acción del lector. Si
-tras pedir los datos ese libro ya no está en las listas (por ejemplo, tras un 404), el mensaje se
-muestra encima de las listas, con el mismo plazo.
+El mensaje de un cambio que no se guardó se muestra siempre debajo del recuento (si el recuento no
+está a la vista, en su sitio, debajo del encabezado), pase la página a Con datos, Vacía o Con error,
+y sigue a la vista hasta la siguiente acción del lector.
 
 ## Añadir libros
 
