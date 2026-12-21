@@ -36,7 +36,7 @@ tareas:
     criterios_aceptacion:
       - "La página principal muestra el recuento, los pendientes y los leídos como dice hito-1.md §Página principal, en el orden que da GET /api/libros y con la fecha de cada leído en DD/MM/AAAA."
       - "La página sigue la tabla «Estados de la página» en todas sus celdas, salvo la columna «Se añade un libro», que es de T-03; cada estado tiene su test sin navegador."
-      - "«Marcar como leído» y «Devolver a pendiente» llaman a POST y DELETE /api/libros/{id}/leido: tras un 200, la lista y el recuento cambian sin recargar la página; tras un 404 o un fallo, se ve su mensaje junto al libro y la página vuelve a pedir los datos."
+      - "«Marcar como leído» y «Devolver a pendiente» llaman a POST y DELETE /api/libros/{id}/leido: tras un 200, la página vuelve a pedir los datos y, cuando llegan, muestra sin recargarse las listas y el recuento que devuelve la API, aunque el recuento no cambie (por ejemplo, al devolver a pendiente un libro leído otro año); tras un 404 o un fallo, se ve su mensaje junto al libro, o encima de las listas si ese libro ya no está, y la página vuelve a pedir los datos."
       - "Los títulos y los autores se pintan como texto: un libro titulado `<b>hola</b>` se ve con esos caracteres, sin negrita."
       - "La página cumple diseno.md §Aspecto: todo se puede usar con el teclado, el foco se ve siempre y el texto tiene un contraste de al menos 4.5:1 con su fondo."
       - "El <title> de la página principal es «Mis lecturas»."
@@ -56,7 +56,7 @@ tareas:
       - "Encima de las listas hay un formulario con los campos «Título» y «Autor», cada uno con su etiqueta visible, y el botón «Añadir»; Intro en un campo equivale a pulsarlo."
       - "El formulario sigue la tabla «Estados del formulario» en todas sus celdas; cada estado tiene su test sin navegador."
       - "Con un campo vacío o solo con espacios no se envía nada, y junto a ese campo se dice qué falta."
-      - "Con un 201, el libro aparece al final de los pendientes sin recargar la página, el recuento no cambia y los campos quedan vacíos con el foco en «Título»; con un 422 se ve el mensaje de la API y se conserva lo escrito; con otro fallo, «No se pudo añadir el libro. Inténtalo de nuevo», también conservándolo."
+      - "Con un 201, los campos quedan vacíos con el foco en «Título» y la página vuelve a pedir los datos; si llegan, el libro aparece al final de los pendientes sin recargar la página. El alta por sí sola no cambia el recuento. Con un 422 se ve el mensaje de la API y se conserva lo escrito; con otro fallo, «No se pudo añadir el libro. Inténtalo de nuevo», también conservándolo."
       - "Mientras se envía, «Añadir» está desactivado: dos clics seguidos crean un solo libro."
       - "La página cumple la columna «Se añade un libro» de la tabla «Estados de la página»."
       - "Un test de navegador de humo, con la API sustituida por respuestas fijas que cumplen el contrato, añade un libro solo con el teclado y lo ve en los pendientes."

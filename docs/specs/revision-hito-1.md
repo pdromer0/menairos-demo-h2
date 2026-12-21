@@ -9,7 +9,7 @@
 - **Pasadas:** 0
 - **Hallazgos:** 24 (ya-cubierto 1, refuerza 2, contradiccion-interna 6, mejora 7, alcance-coste-autonomia 5, no-converge 3)
 - **Hallazgos que le llegaron a Pedro:** 5
-- **Revocado por Pedro:** 0 de 14 (0 %)
+- **Revocado por Pedro:** 0 de 17 (0 %)
 
 ## De Pedro
 
@@ -180,6 +180,28 @@
   **Decidido por:** solucionador
   **Revisión completa:** sí
   **Estado:** resuelto
+- **V1-R-18** · `docs/specs/hito-1.tareas.yaml` § T-02
+  **Clase:** contradiccion-interna
+  **Bloqueante:** B4
+  **Qué pasa:** (B4) El tercer criterio exige que tras un 200 cambien la lista y el recuento. Devolver a pendiente un libro leído el año anterior cambia la lista, pero el recuento debe permanecer igual según CU-04. Además, el contrato admite respuestas 200 sin cambio de estado.
+  **Cambio:** En /home/pedro/proyectos/menairos-demo-h2/docs/specs/hito-1.tareas.yaml, T-02, tercer criterio, «tras un 200, la lista y el recuento cambian sin recargar la página» pasa a ser «tras un 200, la página vuelve a pedir los datos y, cuando llegan, muestra sin recargarse las listas y el recuento que devuelve la API, aunque el recuento no cambie (por ejemplo, al devolver a pendiente un libro leído otro año)». La parte del 404 queda así: «se ve su mensaje junto al libro, o encima de las listas si ese libro ya no está, y la página vuelve a pedir los datos». Ya cuadra con la tabla «Estados de la página» (Guardando × 200 → «Pide los datos») y con CU-04.
+  **Apoyo:** B4. Tabla «Estados de la página» de docs/specs/hito-1.md (Guardando × «El cambio se guarda»), CU-04 de docs/producto.md y el contrato de docs/diseno.md §API, que admite un 200 sin cambio de estado.
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+- **V1-R-19** · `docs/specs/hito-1.tareas.yaml` § T-03
+  **Clase:** contradiccion-interna
+  **Bloqueante:** B4
+  **Qué pasa:** (B4) El cuarto criterio exige que tras un 201 aparezca el libro y el recuento no cambie. La tabla de la página permite añadir durante Guardando, cuando un marcado simultáneo puede aumentar el recuento. También permite que falle la carga posterior al 201, en cuyo caso no se muestran las listas.
+  **Cambio:** En /home/pedro/proyectos/menairos-demo-h2/docs/specs/hito-1.tareas.yaml, T-03, cuarto criterio, el texto pasa a ser: «Con un 201, los campos quedan vacíos con el foco en «Título» y la página vuelve a pedir los datos; si llegan, el libro aparece al final de los pendientes sin recargar la página. El alta por sí sola no cambia el recuento.» Las partes del 422 y de los otros fallos no cambian.
+  **Apoyo:** B4. Tabla «Estados de la página» de docs/specs/hito-1.md: la columna «Se añade un libro» deja añadir durante Guardando y la carga posterior puede fallar. También la tabla «Estados del formulario» (Enviando × 201).
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
 
 ### mejora
 
@@ -224,6 +246,17 @@
   **Revisión completa:** no
   **Mirar:** sin revisión completa
   **Estado:** descartado: Descartada. El fallo no es probable: el servicio es local, en 127.0.0.1, y responde en milisegundos, así que no da tiempo a escribir otro libro antes del 201. Además, desactivar los campos durante Enviando quitaría el foco del teclado al lector y obligaría a especificar dónde vuelve tras un 422 o un fallo, que choca con diseno.md §Aspecto («el foco se ve»).
+- **V1-R-22** · `docs/specs/hito-1.md` § Estados de la página
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** La celda Guardando × El cambio no se guarda coloca el mensaje junto al libro y exige conservarlo hasta la siguiente acción. Tras un 404, la recarga puede eliminar ese libro de la lista y dejar el mensaje sin ubicación.
+  **Cambio:** En /home/pedro/proyectos/menairos-demo-h2/docs/specs/hito-1.md, «Estados de la página», añadido tras «El mensaje de un cambio que no se guardó sigue a la vista hasta la siguiente acción del lector.» el texto «Si tras pedir los datos ese libro ya no está en las listas (por ejemplo, tras un 404), el mensaje se muestra encima de las listas, con el mismo plazo.» T-02 lo recoge en el criterio reescrito por V1-R-18. Es la segunda mejora aceptada en esta vuelta, dentro del tope de cinco.
+  **Apoyo:** Regla de contenido 3: cuesta una frase y evita un fallo probable, que el mensaje del 404 se quede sin sitio cuando el libro desaparece. Celda Guardando × «El cambio no se guarda» de docs/specs/hito-1.md.
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
 
 ### no-converge
 
@@ -261,30 +294,4 @@
 
 ## Sin resolver
 
-- **V1-R-18** · `docs/specs/hito-1.tareas.yaml` § T-02
-  **Clase:** contradiccion-interna
-  **Bloqueante:** B4
-  **Qué pasa:** (B4) El tercer criterio exige que tras un 200 cambien la lista y el recuento. Devolver a pendiente un libro leído el año anterior cambia la lista, pero el recuento debe permanecer igual según CU-04. Además, el contrato admite respuestas 200 sin cambio de estado.
-  **Cambio:** En docs/specs/hito-1.tareas.yaml, T-02, tercer criterio, sustituiría la parte de «tras un 200, la lista y el recuento cambian sin recargar la página» por: «tras un 200, la página vuelve a pedir los datos y, cuando llegan, muestra sin recargarse las listas y el recuento que devuelve la API, aunque el recuento no cambie (por ejemplo, al devolver a pendiente un libro leído otro año)». La parte del 404 la ajustaría junto con V1-R-22: «se ve su mensaje junto al libro, o encima de las listas si ese libro ya no está, y la página vuelve a pedir los datos».
-  **Apoyo:** La tabla «Estados de la página» (Guardando × El cambio se guarda: «Pide los datos; pasa a Cargando»), CU-04 (solo cuentan las fechas del año en curso) y diseno.md §API (200 sin cambiar nada si el libro ya estaba en ese estado). Elijo la versión que encaja con todos ellos; quien usa la página no nota ninguna diferencia.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-19** · `docs/specs/hito-1.tareas.yaml` § T-03
-  **Clase:** contradiccion-interna
-  **Bloqueante:** B4
-  **Qué pasa:** (B4) El cuarto criterio exige que tras un 201 aparezca el libro y el recuento no cambie. La tabla de la página permite añadir durante Guardando, cuando un marcado simultáneo puede aumentar el recuento. También permite que falle la carga posterior al 201, en cuyo caso no se muestran las listas.
-  **Cambio:** En docs/specs/hito-1.tareas.yaml, T-03, cuarto criterio, sustituiría «Con un 201, el libro aparece al final de los pendientes sin recargar la página, el recuento no cambia y los campos quedan vacíos con el foco en «Título»» por «Con un 201, los campos quedan vacíos con el foco en «Título» y la página vuelve a pedir los datos; si llegan, el libro aparece al final de los pendientes sin recargar la página. El alta por sí sola no cambia el recuento». El resto del criterio (422 y otros fallos) quedaría igual.
-  **Apoyo:** La tabla «Estados de la página», columna «Se añade un libro»: en Guardando pide los datos cuando se resuelve el cambio, y la carga puede fallar (pasa a Con error). La tabla «Estados del formulario» (Enviando × 201) y diseno.md §API (POST /api/libros crea el libro pendiente). Elijo la versión coherente con las tablas; quien usa la página no nota ninguna diferencia.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-22** · `docs/specs/hito-1.md` § Estados de la página
-  **Clase:** mejora
-  **Bloqueante:** no
-  **Qué pasa:** La celda Guardando × El cambio no se guarda coloca el mensaje junto al libro y exige conservarlo hasta la siguiente acción. Tras un 404, la recarga puede eliminar ese libro de la lista y dejar el mensaje sin ubicación.
-  **Cambio:** En docs/specs/hito-1.md, «Estados de la página», tras la frase «El mensaje de un cambio que no se guardó sigue a la vista hasta la siguiente acción del lector.», añadiría: «Si tras pedir los datos ese libro ya no está en las listas (por ejemplo, tras un 404), el mensaje se muestra encima de las listas, con el mismo plazo». En T-02 se refleja con el criterio reescrito en V1-R-18. Con esta, las mejoras aceptadas en la vuelta son dos.
-  **Apoyo:** La tabla «Estados de la página» (Guardando × El cambio no se guarda). Un 404 quiere decir que el libro no existe, así que es seguro que la recarga quita su fila. Regla 3: cuesta una frase y evita que el mensaje desaparezca sin que el lector lo vea.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
+Ninguno.

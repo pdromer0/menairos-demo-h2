@@ -59,7 +59,9 @@ anterior, se ignora.
 | Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora, porque los botones están desactivados; sigue en Guardando | Pide los datos; pasa a Cargando | Muestra junto al libro «Ese libro ya no existe» (404) o «No se pudo guardar el cambio. Inténtalo de nuevo» (otro fallo) y pide los datos; pasa a Cargando | Pide los datos cuando se resuelva el cambio; sigue en Guardando |
 | Con error | Se ignora; sigue en Con error | Se ignora; sigue en Con error | Se ignora; sigue en Con error | Quita el mensaje y pide los datos; pasa a Cargando | Se ignora, porque no hay listas; sigue en Con error | Se ignora; sigue en Con error | Se ignora; sigue en Con error | Pide los datos; pasa a Cargando |
 
-El mensaje de un cambio que no se guardó sigue a la vista hasta la siguiente acción del lector.
+El mensaje de un cambio que no se guardó sigue a la vista hasta la siguiente acción del lector. Si
+tras pedir los datos ese libro ya no está en las listas (por ejemplo, tras un 404), el mensaje se
+muestra encima de las listas, con el mismo plazo.
 
 ## Añadir libros
 
