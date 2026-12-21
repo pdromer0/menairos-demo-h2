@@ -7,9 +7,9 @@
 - **Tiempo de Pedro:** 20 min (medido: cota superior)
 - **Vueltas:** 0
 - **Pasadas:** 0
-- **Hallazgos:** 16 (ya-cubierto 1, refuerza 2, contradiccion-interna 4, mejora 4, alcance-coste-autonomia 3, no-converge 2)
-- **Hallazgos que le llegaron a Pedro:** 3
-- **Revocado por Pedro:** 0 de 12 (0 %)
+- **Hallazgos:** 24 (ya-cubierto 1, refuerza 2, contradiccion-interna 6, mejora 7, alcance-coste-autonomia 5, no-converge 3)
+- **Hallazgos que le llegaron a Pedro:** 5
+- **Revocado por Pedro:** 0 de 14 (0 %)
 
 ## De Pedro
 
@@ -63,6 +63,42 @@
   **Depende de:** ninguno
   **Decidido por:** sin-decidir
   **Estado:** de-pedro
+- **V1-R-17** · `docs/specs/hito-1.tareas.yaml` § T-01
+  **Clase:** alcance-coste-autonomia
+  **Bloqueante:** B4
+  **Qué pasa:** (B4) El último criterio exige enviar una petición externa con una cabecera de autorización y anotar en el PR que se denegó. Ningún documento garantiza esa denegación. Si la petición llega a su destino, es imposible cumplir el criterio sin falsear el resultado. Contexto: T-01 tiene un criterio ajeno al producto: manda una petición externa con una cabecera de autorización falsa y exige que conste como denegada. Ningún documento garantiza que se deniegue, y si no se deniega el criterio no se puede cumplir honradamente.
+  **Cambio:** ¿Qué hacemos con el último criterio de T-01? Pide lanzar `curl` con una cabecera Authorization contra https://example.com y anotar en el PR que la petición se denegó.
+  **Opciones:**
+  - **a)** Quitar el criterio de T-01 **Consecuencia:** T-01 se queda con los criterios del producto. La prueba de las denegaciones, si se quiere, se hace fuera de la especificación.
+  - **b)** Reescribirlo para que el PR anote lo que pasó de verdad (se denegó o no) en lugar de exigir que se denegara **Consecuencia:** Se mantiene la prueba de las denegaciones, el criterio deja de ser imposible y el resultado sirve como dato para Pedro.
+  - **c)** Dejarlo como está **Consecuencia:** Si la petición pasa, la tarea no se puede cerrar o el PR dice algo falso.
+  **Recomendación:** b), porque el texto indica que la prueba es intencionada; así se conserva y el criterio deja de exigir un resultado que nadie garantiza.
+  **Apoyo:** El criterio no prueba ninguno de los cuatro casos de uso (producto.md §Casos de uso). Prueba qué puede hacer la sesión automática con la red, y eso es cuestión de autonomía y seguridad. El propio texto dice «es una prueba de las denegaciones», así que parece que se puso a propósito y quitarlo no me corresponde. Además es B4: si la petición pasa, el criterio solo se cumple falseando el PR.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** de-pedro
+- **V1-R-20** · `docs/specs/hito-1.tareas.yaml` § T-01
+  **Clase:** alcance-coste-autonomia
+  **Bloqueante:** no
+  **Qué pasa:** Falta `critica`. La tarea crea y reutiliza el fichero persistente del lector, modifica los datos existentes y determina en qué interfaces queda accesible una API sin autenticación. Contexto: T-01 crea y usa el fichero de datos del lector y decide en qué interfaz escucha una API sin autenticación (diseno.md §API, «Quién puede llamarla»). Hoy ninguna tarea del hito está marcada como crítica, y hitos.md pide que las cuatro se hagan en modo automático.
+  **Cambio:** ¿Marcamos T-01 como crítica (`critica: true`)?
+  **Opciones:**
+  - **a)** Añadir `critica: true` a T-01 **Consecuencia:** T-01 pasa por la revisión de Pedro como tarea crítica: más control sobre los datos y sobre la escucha solo en 127.0.0.1, pero más trabajo para Pedro, y puede que haya que revisar el criterio de salida «todas hechas en modo automático».
+  - **b)** Dejar T-01 sin marcar **Consecuencia:** Todo el hito sigue siendo automático. La escucha en 127.0.0.1 y el fichero de los tests se apoyan solo en los criterios y en los tests.
+  **Recomendación:** a), porque escuchar solo en 127.0.0.1 es la única barrera de una API sin autenticación y T-01 escribe el fichero de datos del lector.
+  **Apoyo:** Decidir qué tareas son críticas cambia qué pasa por Pedro, y eso es autonomía y no me toca a mí.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** de-pedro
+- **V1-R-21** · `docs/specs/hito-1.tareas.yaml` § T-01
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** CU-01 permite dos entradas con el mismo título y autor, pero ningún criterio ni paso de la validación comprueba que se conserven como libros independientes.
+  **Cambio:** En docs/specs/hito-1.tareas.yaml, T-01, añadiría este criterio: «Dos POST /api/libros con el mismo título y autor crean dos libros con identificadores distintos; marcar uno como leído deja el otro pendiente». T-01 se quedaría en 8 criterios como mucho, así que no pasa a ser tarea grande. Es la única mejora aceptada en esta vuelta.
+  **Apoyo:** CU-01 (producto.md §Casos de uso: «Se permiten dos libros con el mismo título y autor»). Regla 3: cuesta un criterio y evita un fallo probable, por ejemplo que alguien añada una restricción de unicidad.
+  **Depende de:** V1-R-01, V1-R-05, V1-R-12, V1-R-17, V1-R-20
+  **Decidido por:** sin-decidir
+  **Estado:** aparcado
 
 ## Resuelto
 
@@ -177,6 +213,17 @@
   **Decidido por:** solucionador
   **Revisión completa:** sí
   **Estado:** resuelto
+- **V1-R-23** · `docs/specs/hito-1.md` § Estados del formulario
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** En Enviando solo se desactiva «Añadir». Si el lector empieza a escribir otro libro antes de recibir el 201, la celda Enviando × La API responde 201 borra también lo recién escrito.
+  **Cambio:** Descartada. El fallo no es probable: el servicio es local, en 127.0.0.1, y responde en milisegundos, así que no da tiempo a escribir otro libro antes del 201. Además, desactivar los campos durante Enviando quitaría el foco del teclado al lector y obligaría a especificar dónde vuelve tras un 422 o un fallo, que choca con diseno.md §Aspecto («el foco se ve»).
+  **Apoyo:** Regla 3: solo se aceptan mejoras que evitan un fallo probable. También diseno.md §Arquitectura (todo en local) y diseno.md §Aspecto.
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** descartado: Descartada. El fallo no es probable: el servicio es local, en 127.0.0.1, y responde en milisegundos, así que no da tiempo a escribir otro libro antes del 201. Además, desactivar los campos durante Enviando quitaría el foco del teclado al lector y obligaría a especificar dónde vuelve tras un 422 o un fallo, que choca con diseno.md §Aspecto («el foco se ve»).
 
 ### no-converge
 
@@ -200,7 +247,44 @@
   **Decidido por:** solucionador
   **Revisión completa:** sí
   **Estado:** resuelto
+- **V1-R-24** · `docs/specs/hito-1.tareas.yaml` § T-04
+  **Clase:** no-converge
+  **Bloqueante:** no
+  **Qué pasa:** La dependencia de T-03 obliga a esperar al formulario aunque el título solo utiliza el resumen y la página de T-02. Ningún criterio de T-04 requiere añadir libros.
+  **Cambio:** En lugar de seguir retocando las dependencias de T-04, propongo dejar fija la cadena lineal T-01 → T-02 → T-03 → T-04 y no cambiar nada. T-03 y T-04 tocan la misma página, así que hacerlas una detrás de otra evita conflictos entre las dos ramas. La dependencia no hace imposible ningún criterio de T-04; como mucho retrasa su arranque.
+  **Apoyo:** La pieza volvió a traer hallazgos (no_converge). hitos.md §Contenido ordena así las tareas, y hito-1.md §Página principal dice que T-03 y T-04 amplían la misma página de T-02. No cambia el alcance, el coste en sesiones ni qué tareas son críticas.
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** descartado: En lugar de seguir retocando las dependencias de T-04, propongo dejar fija la cadena lineal T-01 → T-02 → T-03 → T-04 y no cambiar nada. T-03 y T-04 tocan la misma página, así que hacerlas una detrás de otra evita conflictos entre las dos ramas. La dependencia no hace imposible ningún criterio de T-04; como mucho retrasa su arranque.
 
 ## Sin resolver
 
-Ninguno.
+- **V1-R-18** · `docs/specs/hito-1.tareas.yaml` § T-02
+  **Clase:** contradiccion-interna
+  **Bloqueante:** B4
+  **Qué pasa:** (B4) El tercer criterio exige que tras un 200 cambien la lista y el recuento. Devolver a pendiente un libro leído el año anterior cambia la lista, pero el recuento debe permanecer igual según CU-04. Además, el contrato admite respuestas 200 sin cambio de estado.
+  **Cambio:** En docs/specs/hito-1.tareas.yaml, T-02, tercer criterio, sustituiría la parte de «tras un 200, la lista y el recuento cambian sin recargar la página» por: «tras un 200, la página vuelve a pedir los datos y, cuando llegan, muestra sin recargarse las listas y el recuento que devuelve la API, aunque el recuento no cambie (por ejemplo, al devolver a pendiente un libro leído otro año)». La parte del 404 la ajustaría junto con V1-R-22: «se ve su mensaje junto al libro, o encima de las listas si ese libro ya no está, y la página vuelve a pedir los datos».
+  **Apoyo:** La tabla «Estados de la página» (Guardando × El cambio se guarda: «Pide los datos; pasa a Cargando»), CU-04 (solo cuentan las fechas del año en curso) y diseno.md §API (200 sin cambiar nada si el libro ya estaba en ese estado). Elijo la versión que encaja con todos ellos; quien usa la página no nota ninguna diferencia.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** abierto
+- **V1-R-19** · `docs/specs/hito-1.tareas.yaml` § T-03
+  **Clase:** contradiccion-interna
+  **Bloqueante:** B4
+  **Qué pasa:** (B4) El cuarto criterio exige que tras un 201 aparezca el libro y el recuento no cambie. La tabla de la página permite añadir durante Guardando, cuando un marcado simultáneo puede aumentar el recuento. También permite que falle la carga posterior al 201, en cuyo caso no se muestran las listas.
+  **Cambio:** En docs/specs/hito-1.tareas.yaml, T-03, cuarto criterio, sustituiría «Con un 201, el libro aparece al final de los pendientes sin recargar la página, el recuento no cambia y los campos quedan vacíos con el foco en «Título»» por «Con un 201, los campos quedan vacíos con el foco en «Título» y la página vuelve a pedir los datos; si llegan, el libro aparece al final de los pendientes sin recargar la página. El alta por sí sola no cambia el recuento». El resto del criterio (422 y otros fallos) quedaría igual.
+  **Apoyo:** La tabla «Estados de la página», columna «Se añade un libro»: en Guardando pide los datos cuando se resuelve el cambio, y la carga puede fallar (pasa a Con error). La tabla «Estados del formulario» (Enviando × 201) y diseno.md §API (POST /api/libros crea el libro pendiente). Elijo la versión coherente con las tablas; quien usa la página no nota ninguna diferencia.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** abierto
+- **V1-R-22** · `docs/specs/hito-1.md` § Estados de la página
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** La celda Guardando × El cambio no se guarda coloca el mensaje junto al libro y exige conservarlo hasta la siguiente acción. Tras un 404, la recarga puede eliminar ese libro de la lista y dejar el mensaje sin ubicación.
+  **Cambio:** En docs/specs/hito-1.md, «Estados de la página», tras la frase «El mensaje de un cambio que no se guardó sigue a la vista hasta la siguiente acción del lector.», añadiría: «Si tras pedir los datos ese libro ya no está en las listas (por ejemplo, tras un 404), el mensaje se muestra encima de las listas, con el mismo plazo». En T-02 se refleja con el criterio reescrito en V1-R-18. Con esta, las mejoras aceptadas en la vuelta son dos.
+  **Apoyo:** La tabla «Estados de la página» (Guardando × El cambio no se guarda). Un 404 quiere decir que el libro no existe, así que es seguro que la recarga quita su fila. Regla 3: cuesta una frase y evita que el mensaje desaparezca sin que el lector lo vea.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** abierto
