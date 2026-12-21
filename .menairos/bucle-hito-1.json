@@ -3,7 +3,7 @@
   "hito": 1,
   "validacion": 1,
   "estado": "vuelta-3",
-  "paso": "revisar",
+  "paso": "clasificar",
   "vueltas": [
     {
       "estado": "vuelta-1",
@@ -192,8 +192,20 @@
     },
     {
       "estado": "vuelta-3",
-      "inicio": null,
-      "revision": null,
+      "inicio": "7e07d81a4248690f8cf480c6d712c7fa82709cc7",
+      "revision": [
+        {
+          "id": "V1-R-16",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-1.tareas.yaml",
+          "heading": "T-04",
+          "problem": "El nuevo criterio comprueba dos respuestas sucesivas, pero no cubre el caso que ahora permite «Cargando × Se añade un libro». Si la petición anterior responde en último lugar, el título podría mostrar un año obsoleto aunque el test pase.",
+          "change": "Añadir un criterio que compruebe que, con dos peticiones solapadas de años distintos, la respuesta tardía de la primera no sustituye el año de la segunda.",
+          "case": "no",
+          "no_converge": true,
+          "big": null
+        }
+      ],
       "cuentan": null,
       "evento": null,
       "aplicar": [],
