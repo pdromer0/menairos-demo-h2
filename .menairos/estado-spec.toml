@@ -33,3 +33,6 @@ resumen = "Hito 0 = entorno + PR de dependencias de Pedro; hito 1 «Mis lecturas
 [fase.8]
 estado = "cerrada"
 resumen = "Hito 1: una sola página con tablas de estados de página y formulario; 4 tareas automáticas en cadena (T-01 API con prueba de curl denegada, T-02 página con title «Mis lecturas», T-03 añadir, T-04 title con el año de /api/resumen)"
+
+[hito.1]
+aprobado = "2026-12-21"
