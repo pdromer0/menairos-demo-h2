@@ -2,7 +2,7 @@
 # El resto de claves toma su valor por defecto de menairos.schema.json.
 
 [menairos]
-version = "3.1.1"
+version = "3.2.0-dev"
 
 [proyecto]
 nombre = "menairos-demo-h2"
@@ -10,3 +10,7 @@ repo = "pdromer0/menairos-demo-h2"
 
 [stack]
 plantillas = ["base"]
+
+# Tope de la demo del H2 (T-21): por encima del defecto (15) para que no se pare un día.
+[guardarrailes]
+sesiones_dia = 20
