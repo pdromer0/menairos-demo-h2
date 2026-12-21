@@ -3,7 +3,7 @@
   "hito": 1,
   "validacion": 1,
   "estado": "corta",
-  "paso": "revisar",
+  "paso": "clasificar",
   "vueltas": [
     {
       "estado": "vuelta-1",
@@ -311,8 +311,20 @@
     },
     {
       "estado": "corta",
-      "inicio": null,
-      "revision": null,
+      "inicio": "7520b444bc6dc84e5de0ab4c9035e338429f1daf",
+      "revision": [
+        {
+          "id": "V1-R-25",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-1.md",
+          "heading": "Estados de la página",
+          "problem": "La nueva ubicación del mensaje de cambio fallido presupone que hay listas. Si tras un 404 llega una colección vacía o falla la carga, la página pasa a Vacía o Con error y no hay listas sobre las que mostrarlo, aunque debe seguir visible hasta la siguiente acción del lector.",
+          "change": "Si no hay listas, mostrar el mensaje encima del aviso de página vacía o de error de carga, con el mismo plazo.",
+          "case": "no",
+          "no_converge": true,
+          "big": null
+        }
+      ],
       "cuentan": null,
       "evento": null,
       "aplicar": [],
