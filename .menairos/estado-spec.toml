@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 3
+fase_actual = 4
 
 [fase.1]
 estado = "cerrada"
@@ -11,7 +11,8 @@ estado = "cerrada"
 resumen = "Un único usuario local sin login; CU-01 añadir (título y autor obligatorios), CU-02 marcar leído con la fecha de hoy y poder devolverlo a pendiente, CU-03 ver lista, CU-04 recuento del año natural"
 
 [fase.3]
-estado = "pendiente"
+estado = "cerrada"
+resumen = "Entran los 4 CU en local con datos persistentes; fuera login, varios usuarios, editar/borrar, búsqueda en internet, portadas, nube y móvil; coste 0, hito 1 de 4 tareas como mucho; éxito: CU de punta a punta y datos tras reinicio"
 
 [fase.4]
 estado = "pendiente"
