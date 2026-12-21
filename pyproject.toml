@@ -2,7 +2,10 @@
 name = "menairos-demo-h2"
 version = "0.1.0"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "fastapi==0.168.0",
+    "uvicorn==0.57.0",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
@@ -30,6 +33,7 @@ venv = ".venv"
 
 [dependency-groups]
 dev = [
+    "httpx==0.29.0",
     "pre-commit>=4.7.0",
     "pyright[nodejs]>=1.1.414",
     "pytest>=9.2.0",
