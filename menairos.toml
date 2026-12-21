@@ -7,9 +7,17 @@ version = "3.2.0-dev"
 [proyecto]
 nombre = "menairos-demo-h2"
 repo = "pdromer0/menairos-demo-h2"
+visibilidad = "publico"
 
 [stack]
-plantillas = ["base"]
+plantillas = ["base", "python-uv", "typescript-node"]
+
+[modo]
+defecto = "automatico"
+
+# La documentación de los frameworks del ADR 0001, además de la de las plantillas.
+[sesion]
+dominios_documentacion = ["fastapi.tiangolo.com", "react.dev", "reactrouter.com"]
 
 # Tope de la demo del H2 (T-21): por encima del defecto (15) para que no se pare un día.
 [guardarrailes]

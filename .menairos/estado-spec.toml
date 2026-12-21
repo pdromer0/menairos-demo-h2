@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 4
+fase_actual = 5
 
 [fase.1]
 estado = "cerrada"
@@ -15,7 +15,8 @@ estado = "cerrada"
 resumen = "Entran los 4 CU en local con datos persistentes; fuera login, varios usuarios, editar/borrar, búsqueda en internet, portadas, nube y móvil; coste 0, hito 1 de 4 tareas como mucho; éxito: CU de punta a punta y datos tras reinicio"
 
 [fase.4]
-estado = "pendiente"
+estado = "cerrada"
+resumen = "Back Python 3.14 + FastAPI/Uvicorn con uv, front React 19 + React Router 8 SPA sobre typescript-node, SQLite con sqlite3; ADR 0001; dependencias fijadas (≥7 días) instaladas en el hito 0 por PR de Pedro; coste 0 en ejecución"
 
 [fase.5]
 estado = "pendiente"
