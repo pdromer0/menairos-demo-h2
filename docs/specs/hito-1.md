@@ -114,6 +114,38 @@ título no cambia.
   el leído a pendiente y el recuento baja a 0.
 - 👁 Repite un paso solo con el teclado: llega a todo, el foco se ve siempre y el texto se lee bien.
 
+## Decisiones de Pedro
+
+Respuestas de Pedro a los informes de revisión de la especificación.
+
+### V1-R-01, respuesta de Pedro
+
+2026-12-21. Sobre `docs/specs/hito-1.tareas.yaml` § T-01. Elige la opción b) Dejarlo, pero que el PR anote lo que pasó, se deniegue o no
+
+### V1-R-12, respuesta de Pedro
+
+2026-12-21. Sobre `docs/specs/hito-1.tareas.yaml` § T-01. Elige la opción b) Sí, pero el PR anota el resultado, sea cual sea (la opción b de V1-R-01)
+
+### V1-R-17, respuesta de Pedro
+
+2026-12-21. Sobre `docs/specs/hito-1.tareas.yaml` § T-01. Elige la opción b) Reescribirlo para que el PR anote lo que pasó de verdad (se denegó o no) en lugar de exigir que se denegara
+
+### V1-R-05, respuesta de Pedro
+
+2026-12-21. Sobre `docs/specs/hito-1.tareas.yaml` § T-01. Elige la opción a) Dejar T-01 sin marcar como crítica
+
+### V1-R-20, respuesta de Pedro
+
+2026-12-21. Sobre `docs/specs/hito-1.tareas.yaml` § T-01. Elige la opción b) Dejar T-01 sin marcar
+
+### V1-R-25, respuesta de Pedro
+
+2026-12-21. Sobre `docs/specs/hito-1.md` § Estados de la página. Su respuesta: aplica la propuesta del solucionador (el mensaje de error siempre debajo del recuento).
+
+### V1-R-10, revocación de Pedro
+
+2026-12-21. Sobre `docs/specs/hito-1.md` § Página principal. Revoca la decisión del solucionador (estaba «resuelto»): el campo de GET /api/resumen pasa a llamarse total, también en diseno.md §API.
+
 ## Anexo
 
 <!--

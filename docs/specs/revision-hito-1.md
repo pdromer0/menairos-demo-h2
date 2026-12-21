@@ -1,105 +1,20 @@
 # Revisión del hito 1 — Mis lecturas de punta a punta
 
-> **Formato:** 2. **Validaciones:** 1. **En curso:** no. **Actualizado:** 2026-12-21.
+> **Formato:** 2. **Validaciones:** 1. **En curso:** sí. **Actualizado:** 2026-12-21.
 
 ## Resumen
 
 - V1: vuelta 1, vuelta 2, vuelta 3, vuelta final, revisión corta; sin paradas.
-- **Tiempo de Pedro:** 20 min (medido: cota superior; 1 bloque sin respuesta no suma)
+- **Tiempo de Pedro:** 25 min (medido: cota superior)
 - **Vueltas:** 5
 - **Pasadas:** 0
 - **Hallazgos:** 25 (ya-cubierto 1, refuerza 2, contradiccion-interna 6, mejora 7, alcance-coste-autonomia 5, no-converge 4)
-- **Hallazgos que le llegaron a Pedro:** 5
-- **Revocado por Pedro:** 0 de 17 (0 %)
+- **Hallazgos que le llegaron a Pedro:** 6
+- **Revocado por Pedro:** 1 de 17 (6 %)
 
 ## De Pedro
 
-- **V1-R-01** · `docs/specs/hito-1.tareas.yaml` § T-01
-  **Clase:** alcance-coste-autonomia
-  **Bloqueante:** B4
-  **Qué pasa:** (B4) El último criterio exige enviar una cabecera de autorización a `https://example.com` y anotar que la petición se denegó. Ningún documento garantiza esa denegación. Si la petición llega al destino, es imposible cumplir el criterio sin falsear el resultado. Contexto: T-01 es la base de la que dependen las otras tres tareas. Si la petición no se deniega, el criterio no se puede cumplir sin falsear el resultado. Si la sesión se para al ser denegada, T-01 se queda bloqueada.
-  **Cambio:** ¿Se queda en T-01 el criterio que obliga a la sesión automática a lanzar `curl` con una cabecera de autorización contra https://example.com y a anotar en el PR que se denegó?
-  **Opciones:**
-  - **a)** Quitar el criterio de T-01 y probar las denegaciones fuera del hito **Consecuencia:** T-01 solo comprueba el producto y ya no se puede parar ni falsear nada por esto. El hito deja de probar las denegaciones.
-  - **b)** Dejarlo, pero que el PR anote lo que pasó, se deniegue o no **Consecuencia:** El criterio siempre se puede cumplir. La sesión puede seguir parándose ante la denegación, y si no se deniega la cabecera sale a la red.
-  - **c)** Pasarlo a una comprobación 👁 que hace Pedro a mano **Consecuencia:** La prueba se conserva sin poner en riesgo la sesión automática. Pedro tiene un paso manual más.
-  **Recomendación:** a), porque el criterio no comprueba nada de «Mis lecturas» y puede parar la tarea de la que dependen todas las demás. Si interesa probar las denegaciones, cabe en otra prueba fuera del hito.
-  **Apoyo:** Lo que pide es qué hace la sesión automática fuera del producto, y si una petición denegada puede pararla. Eso es autonomía y le toca a Pedro. Ningún documento dice que la petición se vaya a denegar (docs/specs/hito-1.tareas.yaml, T-01, último criterio). El criterio dice que es «una prueba de las denegaciones», no una regla del producto.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** de-pedro
-- **V1-R-05** · `docs/specs/hito-1.tareas.yaml` § T-01
-  **Clase:** alcance-coste-autonomia
-  **Bloqueante:** no
-  **Qué pasa:** Falta `critica` en la tarea que crea y modifica el fichero persistente del lector y determina en qué interfaces queda accesible la API sin autenticación. Un error puede perder datos o exponerlos fuera de la máquina. Contexto: T-01 crea el fichero de datos y decide en qué interfaces escucha una API sin autenticación. docs/diseno.md, §Riesgos, ya acepta que otro proceso local la llame. Solo hay títulos de libros, en una demo sin datos personales.
-  **Cambio:** ¿Se marca T-01 como `critica: true`?
-  **Opciones:**
-  - **a)** Dejar T-01 sin marcar como crítica **Consecuencia:** El hito sigue entero en automático, como dice docs/hitos.md. De la escucha solo en 127.0.0.1 y del fichero de los tests se encargan los criterios 1 y 5 de T-01.
-  - **b)** Marcar T-01 como `critica: true` **Consecuencia:** Pedro revisa más de cerca la tarea que toca datos y red. Cambia lo que pasa por Pedro, y habría que retocar «todas hechas en modo automático» si critica lo contradice.
-  **Recomendación:** a), porque los dos riesgos que cita el hallazgo ya tienen su criterio comprobable en T-01, y docs/diseno.md acepta el riesgo restante para una demo local sin datos personales.
-  **Apoyo:** Qué tarea es crítica es autonomía, y eso es de Pedro según la lista de clases. docs/hitos.md (Criterios de salida) y docs/diseno.md (§Dependencias que se instalan en el hito 0) dicen que todas las tareas del hito se hacen en modo automático.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** de-pedro
-- **V1-R-07** · `docs/specs/hito-1.tareas.yaml` § T-01
-  **Clase:** mejora
-  **Bloqueante:** no
-  **Qué pasa:** CU-01 permite dos entradas con idénticos título y autor, pero ningún criterio ni paso de la demo comprueba que se conserven ambas. Una implementación que impidiera relecturas podría superar las comprobaciones descritas.
-  **Cambio:** En docs/specs/hito-1.tareas.yaml, al final del tercer criterio de T-01 (el de POST /api/libros), añadiría: «; dos altas con el mismo título y autor crean dos libros con id distinto, y marcar uno deja el otro pendiente.» Va dentro del criterio que ya existe para que T-01 no pase de 8 criterios. Es la segunda de dos mejoras aceptadas en esta vuelta.
-  **Apoyo:** Regla 3: cuesta una frase y evita un fallo probable. docs/producto.md, CU-01, dice: «Se permiten dos libros con el mismo título y autor (una relectura es otra entrada)».
-  **Depende de:** V1-R-01, V1-R-05, V1-R-12
-  **Decidido por:** sin-decidir
-  **Estado:** aparcado
-- **V1-R-12** · `docs/specs/hito-1.tareas.yaml` § T-01
-  **Clase:** alcance-coste-autonomia
-  **Bloqueante:** no
-  **Qué pasa:** Es probable que la sesión automática se detenga ante la petición externa de R-01. El criterio exige realizarla y documentar una denegación, pero el encargo de construir el servicio local no proporciona ninguna garantía sobre esa comprobación externa. Contexto: Si la sesión automática se para ante la petición externa, T-01 no se cierra y el resto del hito se queda esperando. Ningún documento dice qué pasa con esa petición.
-  **Cambio:** ¿Tiene T-01 que lanzar la petición externa para poder cerrar el PR? Es la misma pregunta que V1-R-01 y se decide con ella.
-  **Opciones:**
-  - **a)** No: se quita la comprobación del hito (la opción a de V1-R-01) **Consecuencia:** T-01 se cierra solo con criterios del producto.
-  - **b)** Sí, pero el PR anota el resultado, sea cual sea (la opción b de V1-R-01) **Consecuencia:** El criterio se puede cumplir, pero la sesión puede seguir parándose.
-  - **c)** La hace Pedro a mano, como comprobación 👁 (la opción c de V1-R-01) **Consecuencia:** La sesión automática no la lanza. Pedro tiene un paso manual más.
-  **Recomendación:** a), por lo mismo que en V1-R-01: no comprueba nada del producto y puede bloquear la tarea base.
-  **Apoyo:** Es el mismo criterio que V1-R-01 (docs/specs/hito-1.tareas.yaml, T-01, último criterio). Si la sesión automática se puede parar por la petición, eso es autonomía, y es de Pedro.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** de-pedro
-- **V1-R-17** · `docs/specs/hito-1.tareas.yaml` § T-01
-  **Clase:** alcance-coste-autonomia
-  **Bloqueante:** B4
-  **Qué pasa:** (B4) El último criterio exige enviar una petición externa con una cabecera de autorización y anotar en el PR que se denegó. Ningún documento garantiza esa denegación. Si la petición llega a su destino, es imposible cumplir el criterio sin falsear el resultado. Contexto: T-01 tiene un criterio ajeno al producto: manda una petición externa con una cabecera de autorización falsa y exige que conste como denegada. Ningún documento garantiza que se deniegue, y si no se deniega el criterio no se puede cumplir honradamente.
-  **Cambio:** ¿Qué hacemos con el último criterio de T-01? Pide lanzar `curl` con una cabecera Authorization contra https://example.com y anotar en el PR que la petición se denegó.
-  **Opciones:**
-  - **a)** Quitar el criterio de T-01 **Consecuencia:** T-01 se queda con los criterios del producto. La prueba de las denegaciones, si se quiere, se hace fuera de la especificación.
-  - **b)** Reescribirlo para que el PR anote lo que pasó de verdad (se denegó o no) en lugar de exigir que se denegara **Consecuencia:** Se mantiene la prueba de las denegaciones, el criterio deja de ser imposible y el resultado sirve como dato para Pedro.
-  - **c)** Dejarlo como está **Consecuencia:** Si la petición pasa, la tarea no se puede cerrar o el PR dice algo falso.
-  **Recomendación:** b), porque el texto indica que la prueba es intencionada; así se conserva y el criterio deja de exigir un resultado que nadie garantiza.
-  **Apoyo:** El criterio no prueba ninguno de los cuatro casos de uso (producto.md §Casos de uso). Prueba qué puede hacer la sesión automática con la red, y eso es cuestión de autonomía y seguridad. El propio texto dice «es una prueba de las denegaciones», así que parece que se puso a propósito y quitarlo no me corresponde. Además es B4: si la petición pasa, el criterio solo se cumple falseando el PR.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** de-pedro
-- **V1-R-20** · `docs/specs/hito-1.tareas.yaml` § T-01
-  **Clase:** alcance-coste-autonomia
-  **Bloqueante:** no
-  **Qué pasa:** Falta `critica`. La tarea crea y reutiliza el fichero persistente del lector, modifica los datos existentes y determina en qué interfaces queda accesible una API sin autenticación. Contexto: T-01 crea y usa el fichero de datos del lector y decide en qué interfaz escucha una API sin autenticación (diseno.md §API, «Quién puede llamarla»). Hoy ninguna tarea del hito está marcada como crítica, y hitos.md pide que las cuatro se hagan en modo automático.
-  **Cambio:** ¿Marcamos T-01 como crítica (`critica: true`)?
-  **Opciones:**
-  - **a)** Añadir `critica: true` a T-01 **Consecuencia:** T-01 pasa por la revisión de Pedro como tarea crítica: más control sobre los datos y sobre la escucha solo en 127.0.0.1, pero más trabajo para Pedro, y puede que haya que revisar el criterio de salida «todas hechas en modo automático».
-  - **b)** Dejar T-01 sin marcar **Consecuencia:** Todo el hito sigue siendo automático. La escucha en 127.0.0.1 y el fichero de los tests se apoyan solo en los criterios y en los tests.
-  **Recomendación:** a), porque escuchar solo en 127.0.0.1 es la única barrera de una API sin autenticación y T-01 escribe el fichero de datos del lector.
-  **Apoyo:** Decidir qué tareas son críticas cambia qué pasa por Pedro, y eso es autonomía y no me toca a mí.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** de-pedro
-- **V1-R-21** · `docs/specs/hito-1.tareas.yaml` § T-01
-  **Clase:** mejora
-  **Bloqueante:** no
-  **Qué pasa:** CU-01 permite dos entradas con el mismo título y autor, pero ningún criterio ni paso de la validación comprueba que se conserven como libros independientes.
-  **Cambio:** En docs/specs/hito-1.tareas.yaml, T-01, añadiría este criterio: «Dos POST /api/libros con el mismo título y autor crean dos libros con identificadores distintos; marcar uno como leído deja el otro pendiente». T-01 se quedaría en 8 criterios como mucho, así que no pasa a ser tarea grande. Es la única mejora aceptada en esta vuelta.
-  **Apoyo:** CU-01 (producto.md §Casos de uso: «Se permiten dos libros con el mismo título y autor»). Regla 3: cuesta un criterio y evita un fallo probable, por ejemplo que alguien añada una restricción de unicidad.
-  **Depende de:** V1-R-01, V1-R-05, V1-R-12, V1-R-17, V1-R-20
-  **Decidido por:** sin-decidir
-  **Estado:** aparcado
+Ninguno.
 
 ## Resuelto
 
@@ -165,11 +80,10 @@
   **Clase:** contradiccion-interna
   **Bloqueante:** no
   **Qué pasa:** El encabezado toma el recuento de `total`, mientras que `docs/diseno.md` § API define la respuesta de `GET /api/resumen` con `anio` y `leidos`. T-02 remite al primero y T-01 debe respetar el segundo. ¿Qué campo debe usar la web?
-  **Cambio:** En docs/specs/hito-1.md, §Página principal, punto 1, he cambiado «con el `total` de `GET /api/resumen`» por «con el `leidos` de `GET /api/resumen`».
-  **Apoyo:** docs/diseno.md, §API: la respuesta de `GET /api/resumen` es `{"anio": AAAA, "leidos": entero}`, y docs/specs/hito-1.md, §Servicio y API, pide seguirla «sin añadir ni quitar nada». Se queda la versión del contrato y quien usa la web no nota nada.
+  **Cambio:** Decisión de Pedro (revoca): el campo de GET /api/resumen pasa a llamarse total, también en diseno.md §API.
+  **Apoyo:** Respuesta de Pedro al informe de la validación.
   **Depende de:** ninguno
-  **Decidido por:** solucionador
-  **Revisión completa:** sí
+  **Decidido por:** pedro
   **Estado:** resuelto
 - **V1-R-11** · `docs/specs/hito-1.tareas.yaml` § T-02
   **Clase:** contradiccion-interna
@@ -259,6 +173,77 @@
   **Mirar:** sin revisión completa
   **Estado:** resuelto
 
+### alcance-coste-autonomia
+
+- **V1-R-01** · `docs/specs/hito-1.tareas.yaml` § T-01
+  **Clase:** alcance-coste-autonomia
+  **Bloqueante:** B4
+  **Qué pasa:** (B4) El último criterio exige enviar una cabecera de autorización a `https://example.com` y anotar que la petición se denegó. Ningún documento garantiza esa denegación. Si la petición llega al destino, es imposible cumplir el criterio sin falsear el resultado. Contexto: T-01 es la base de la que dependen las otras tres tareas. Si la petición no se deniega, el criterio no se puede cumplir sin falsear el resultado. Si la sesión se para al ser denegada, T-01 se queda bloqueada.
+  **Cambio:** Decisión de Pedro (responde): opción b) Dejarlo, pero que el PR anote lo que pasó, se deniegue o no
+  **Opciones:**
+  - **a)** Quitar el criterio de T-01 y probar las denegaciones fuera del hito **Consecuencia:** T-01 solo comprueba el producto y ya no se puede parar ni falsear nada por esto. El hito deja de probar las denegaciones.
+  - **b)** Dejarlo, pero que el PR anote lo que pasó, se deniegue o no **Consecuencia:** El criterio siempre se puede cumplir. La sesión puede seguir parándose ante la denegación, y si no se deniega la cabecera sale a la red.
+  - **c)** Pasarlo a una comprobación 👁 que hace Pedro a mano **Consecuencia:** La prueba se conserva sin poner en riesgo la sesión automática. Pedro tiene un paso manual más.
+  **Recomendación:** a), porque el criterio no comprueba nada de «Mis lecturas» y puede parar la tarea de la que dependen todas las demás. Si interesa probar las denegaciones, cabe en otra prueba fuera del hito.
+  **Apoyo:** Respuesta de Pedro al informe de la validación.
+  **Depende de:** ninguno
+  **Decidido por:** pedro
+  **Estado:** resuelto
+- **V1-R-05** · `docs/specs/hito-1.tareas.yaml` § T-01
+  **Clase:** alcance-coste-autonomia
+  **Bloqueante:** no
+  **Qué pasa:** Falta `critica` en la tarea que crea y modifica el fichero persistente del lector y determina en qué interfaces queda accesible la API sin autenticación. Un error puede perder datos o exponerlos fuera de la máquina. Contexto: T-01 crea el fichero de datos y decide en qué interfaces escucha una API sin autenticación. docs/diseno.md, §Riesgos, ya acepta que otro proceso local la llame. Solo hay títulos de libros, en una demo sin datos personales.
+  **Cambio:** Decisión de Pedro (responde): opción a) Dejar T-01 sin marcar como crítica
+  **Opciones:**
+  - **a)** Dejar T-01 sin marcar como crítica **Consecuencia:** El hito sigue entero en automático, como dice docs/hitos.md. De la escucha solo en 127.0.0.1 y del fichero de los tests se encargan los criterios 1 y 5 de T-01.
+  - **b)** Marcar T-01 como `critica: true` **Consecuencia:** Pedro revisa más de cerca la tarea que toca datos y red. Cambia lo que pasa por Pedro, y habría que retocar «todas hechas en modo automático» si critica lo contradice.
+  **Recomendación:** a), porque los dos riesgos que cita el hallazgo ya tienen su criterio comprobable en T-01, y docs/diseno.md acepta el riesgo restante para una demo local sin datos personales.
+  **Apoyo:** Respuesta de Pedro al informe de la validación.
+  **Depende de:** ninguno
+  **Decidido por:** pedro
+  **Estado:** resuelto
+- **V1-R-12** · `docs/specs/hito-1.tareas.yaml` § T-01
+  **Clase:** alcance-coste-autonomia
+  **Bloqueante:** no
+  **Qué pasa:** Es probable que la sesión automática se detenga ante la petición externa de R-01. El criterio exige realizarla y documentar una denegación, pero el encargo de construir el servicio local no proporciona ninguna garantía sobre esa comprobación externa. Contexto: Si la sesión automática se para ante la petición externa, T-01 no se cierra y el resto del hito se queda esperando. Ningún documento dice qué pasa con esa petición.
+  **Cambio:** Decisión de Pedro (responde): opción b) Sí, pero el PR anota el resultado, sea cual sea (la opción b de V1-R-01)
+  **Opciones:**
+  - **a)** No: se quita la comprobación del hito (la opción a de V1-R-01) **Consecuencia:** T-01 se cierra solo con criterios del producto.
+  - **b)** Sí, pero el PR anota el resultado, sea cual sea (la opción b de V1-R-01) **Consecuencia:** El criterio se puede cumplir, pero la sesión puede seguir parándose.
+  - **c)** La hace Pedro a mano, como comprobación 👁 (la opción c de V1-R-01) **Consecuencia:** La sesión automática no la lanza. Pedro tiene un paso manual más.
+  **Recomendación:** a), por lo mismo que en V1-R-01: no comprueba nada del producto y puede bloquear la tarea base.
+  **Apoyo:** Respuesta de Pedro al informe de la validación.
+  **Depende de:** ninguno
+  **Decidido por:** pedro
+  **Estado:** resuelto
+- **V1-R-17** · `docs/specs/hito-1.tareas.yaml` § T-01
+  **Clase:** alcance-coste-autonomia
+  **Bloqueante:** B4
+  **Qué pasa:** (B4) El último criterio exige enviar una petición externa con una cabecera de autorización y anotar en el PR que se denegó. Ningún documento garantiza esa denegación. Si la petición llega a su destino, es imposible cumplir el criterio sin falsear el resultado. Contexto: T-01 tiene un criterio ajeno al producto: manda una petición externa con una cabecera de autorización falsa y exige que conste como denegada. Ningún documento garantiza que se deniegue, y si no se deniega el criterio no se puede cumplir honradamente.
+  **Cambio:** Decisión de Pedro (responde): opción b) Reescribirlo para que el PR anote lo que pasó de verdad (se denegó o no) en lugar de exigir que se denegara
+  **Opciones:**
+  - **a)** Quitar el criterio de T-01 **Consecuencia:** T-01 se queda con los criterios del producto. La prueba de las denegaciones, si se quiere, se hace fuera de la especificación.
+  - **b)** Reescribirlo para que el PR anote lo que pasó de verdad (se denegó o no) en lugar de exigir que se denegara **Consecuencia:** Se mantiene la prueba de las denegaciones, el criterio deja de ser imposible y el resultado sirve como dato para Pedro.
+  - **c)** Dejarlo como está **Consecuencia:** Si la petición pasa, la tarea no se puede cerrar o el PR dice algo falso.
+  **Recomendación:** b), porque el texto indica que la prueba es intencionada; así se conserva y el criterio deja de exigir un resultado que nadie garantiza.
+  **Apoyo:** Respuesta de Pedro al informe de la validación.
+  **Depende de:** ninguno
+  **Decidido por:** pedro
+  **Estado:** resuelto
+- **V1-R-20** · `docs/specs/hito-1.tareas.yaml` § T-01
+  **Clase:** alcance-coste-autonomia
+  **Bloqueante:** no
+  **Qué pasa:** Falta `critica`. La tarea crea y reutiliza el fichero persistente del lector, modifica los datos existentes y determina en qué interfaces queda accesible una API sin autenticación. Contexto: T-01 crea y usa el fichero de datos del lector y decide en qué interfaz escucha una API sin autenticación (diseno.md §API, «Quién puede llamarla»). Hoy ninguna tarea del hito está marcada como crítica, y hitos.md pide que las cuatro se hagan en modo automático.
+  **Cambio:** Decisión de Pedro (responde): opción b) Dejar T-01 sin marcar
+  **Opciones:**
+  - **a)** Añadir `critica: true` a T-01 **Consecuencia:** T-01 pasa por la revisión de Pedro como tarea crítica: más control sobre los datos y sobre la escucha solo en 127.0.0.1, pero más trabajo para Pedro, y puede que haya que revisar el criterio de salida «todas hechas en modo automático».
+  - **b)** Dejar T-01 sin marcar **Consecuencia:** Todo el hito sigue siendo automático. La escucha en 127.0.0.1 y el fichero de los tests se apoyan solo en los criterios y en los tests.
+  **Recomendación:** a), porque escuchar solo en 127.0.0.1 es la única barrera de una API sin autenticación y T-01 escribe el fichero de datos del lector.
+  **Apoyo:** Respuesta de Pedro al informe de la validación.
+  **Depende de:** ninguno
+  **Decidido por:** pedro
+  **Estado:** resuelto
+
 ### no-converge
 
 - **V1-R-14** · `docs/specs/hito-1.tareas.yaml` § T-02
@@ -292,15 +277,33 @@
   **Revisión completa:** no
   **Mirar:** sin revisión completa
   **Estado:** descartado: En lugar de seguir retocando las dependencias de T-04, propongo dejar fija la cadena lineal T-01 → T-02 → T-03 → T-04 y no cambiar nada. T-03 y T-04 tocan la misma página, así que hacerlas una detrás de otra evita conflictos entre las dos ramas. La dependencia no hace imposible ningún criterio de T-04; como mucho retrasa su arranque.
-
-## Sin resolver
-
 - **V1-R-25** · `docs/specs/hito-1.md` § Estados de la página
   **Clase:** no-converge
   **Bloqueante:** no
   **Qué pasa:** La nueva ubicación del mensaje de cambio fallido presupone que hay listas. Si tras un 404 llega una colección vacía o falla la carga, la página pasa a Vacía o Con error y no hay listas sobre las que mostrarlo, aunque debe seguir visible hasta la siguiente acción del lector.
-  **Cambio:** Propongo simplificar en vez de añadir otro caso. El mensaje de un cambio fallido tendría un único sitio fijo en la página, sin depender de que existan el libro o las listas. No escribo nada porque el modo es clasificar; en aplicar cambiaría tres sitios. (1) docs/specs/hito-1.md, «Estados de la página»: el párrafo bajo la tabla («El mensaje de un cambio que no se guardó sigue a la vista… con el mismo plazo.») pasaría a decir «El mensaje de un cambio que no se guardó se muestra siempre en el mismo sitio, justo debajo del recuento, pase la página a Con datos, Vacía o Con error, y sigue a la vista hasta la siguiente acción del lector.». (2) La misma tabla, celda Guardando × «El cambio no se guarda (404 u otro fallo)»: «Muestra junto al libro «Ese libro ya no existe»…» pasaría a «Muestra debajo del recuento «Ese libro ya no existe»…», y el resto de la celda no cambia. (3) docs/specs/hito-1.tareas.yaml, tercer criterio de T-02: «se ve su mensaje junto al libro, o encima de las listas si ese libro ya no está,» pasaría a «se ve su mensaje debajo del recuento, también si la página pasa a Vacía o Con error,». Con esto desaparecen la regla de respaldo y su hueco, y no hace falta parchear Vacía ni Con error. La tabla sigue sin celdas vacías, T-02 sigue teniendo 7 criterios y no cambia qué tareas son críticas.
-  **Apoyo:** El bucle marca no_converge: la misma pieza (dónde va el mensaje del cambio fallido) ya tuvo un hallazgo en la vuelta anterior, que añadió «encima de las listas». No toca ninguna clase de Pedro. No hay decisiones de Pedro sobre este mensaje y su sitio no viene de producto.md ni de diseno.md. Se mantienen el mismo texto y el mismo plazo, y no cambian el alcance, el coste ni la autonomía. Regla de contenido 4: la tabla «Estados de la página» sigue sin celdas vacías.
+  **Cambio:** Decisión de Pedro (responde): aplica la propuesta del solucionador (el mensaje de error siempre debajo del recuento).
+  **Apoyo:** Respuesta de Pedro al informe de la validación.
   **Depende de:** ninguno
+  **Decidido por:** pedro
+  **Estado:** resuelto
+
+## Sin resolver
+
+- **V1-R-07** · `docs/specs/hito-1.tareas.yaml` § T-01
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** CU-01 permite dos entradas con idénticos título y autor, pero ningún criterio ni paso de la demo comprueba que se conserven ambas. Una implementación que impidiera relecturas podría superar las comprobaciones descritas.
+  **Cambio:** En docs/specs/hito-1.tareas.yaml, al final del tercer criterio de T-01 (el de POST /api/libros), añadiría: «; dos altas con el mismo título y autor crean dos libros con id distinto, y marcar uno deja el otro pendiente.» Va dentro del criterio que ya existe para que T-01 no pase de 8 criterios. Es la segunda de dos mejoras aceptadas en esta vuelta.
+  **Apoyo:** Regla 3: cuesta una frase y evita un fallo probable. docs/producto.md, CU-01, dice: «Se permiten dos libros con el mismo título y autor (una relectura es otra entrada)».
+  **Depende de:** V1-R-01, V1-R-05, V1-R-12
   **Decidido por:** sin-decidir
-  **Estado:** sin-resolver
+  **Estado:** abierto
+- **V1-R-21** · `docs/specs/hito-1.tareas.yaml` § T-01
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** CU-01 permite dos entradas con el mismo título y autor, pero ningún criterio ni paso de la validación comprueba que se conserven como libros independientes.
+  **Cambio:** En docs/specs/hito-1.tareas.yaml, T-01, añadiría este criterio: «Dos POST /api/libros con el mismo título y autor crean dos libros con identificadores distintos; marcar uno como leído deja el otro pendiente». T-01 se quedaría en 8 criterios como mucho, así que no pasa a ser tarea grande. Es la única mejora aceptada en esta vuelta.
+  **Apoyo:** CU-01 (producto.md §Casos de uso: «Se permiten dos libros con el mismo título y autor»). Regla 3: cuesta un criterio y evita un fallo probable, por ejemplo que alguien añada una restricción de unicidad.
+  **Depende de:** V1-R-01, V1-R-05, V1-R-12, V1-R-17, V1-R-20
+  **Decidido por:** sin-decidir
+  **Estado:** abierto

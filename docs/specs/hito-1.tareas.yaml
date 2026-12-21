@@ -12,6 +12,11 @@ tareas:
       - "../diseno.md#api"
       - "../diseno.md#datos"
       - "../producto.md#casos-de-uso"
+      - "hito-1.md#v1-r-01-respuesta-de-pedro"
+      - "hito-1.md#v1-r-12-respuesta-de-pedro"
+      - "hito-1.md#v1-r-17-respuesta-de-pedro"
+      - "hito-1.md#v1-r-05-respuesta-de-pedro"
+      - "hito-1.md#v1-r-20-respuesta-de-pedro"
     criterios_aceptacion:
       - "`uv run mis-lecturas` arranca el servicio en 127.0.0.1, en el puerto 8000 o en el de MIS_LECTURAS_PUERTO, y no escucha en ninguna otra interfaz."
       - "Las cinco rutas de diseno.md §API responden como dice el contrato, con al menos un test por ruta que cubre también sus errores 422 y 404; marcar y devolver siguen su tabla de estados, también cuando el libro ya estaba en ese estado (200 sin cambiar nada)."
@@ -33,6 +38,8 @@ tareas:
       - "../diseno.md#web"
       - "../diseno.md#aspecto"
       - "../producto.md#casos-de-uso"
+      - "hito-1.md#v1-r-25-respuesta-de-pedro"
+      - "hito-1.md#v1-r-10-revocación-de-pedro"
     criterios_aceptacion:
       - "La página principal muestra el recuento, los pendientes y los leídos como dice hito-1.md §Página principal, en el orden que da GET /api/libros y con la fecha de cada leído en DD/MM/AAAA."
       - "La página sigue la tabla «Estados de la página» en todas sus celdas, salvo la columna «Se añade un libro», que es de T-03; cada estado tiene su test sin navegador."
@@ -52,6 +59,7 @@ tareas:
       - "hito-1.md#estados-de-la-página"
       - "../diseno.md#api"
       - "../producto.md#casos-de-uso"
+      - "hito-1.md#v1-r-25-respuesta-de-pedro"
     criterios_aceptacion:
       - "Encima de las listas hay un formulario con los campos «Título» y «Autor», cada uno con su etiqueta visible, y el botón «Añadir»; Intro en un campo equivale a pulsarlo."
       - "El formulario sigue la tabla «Estados del formulario» en todas sus celdas; cada estado tiene su test sin navegador."
