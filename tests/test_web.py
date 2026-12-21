@@ -98,7 +98,8 @@ def test_una_ruta_absoluta_no_sale_de_la_carpeta_de_la_web(
     make_client: Callable[..., TestClient], web: Path
 ) -> None:
     secreto = web.parent / "secreto.txt"
-    respuesta = make_client(web).get(f"//{secreto}")  # el segmento empieza por «/»
+    # «%2F» llega como un «/» al principio del segmento (httpx colapsa un «//» literal).
+    respuesta = make_client(web).get("/%2F" + str(secreto)[1:])
     assert "SECRETO" not in respuesta.text
     assert respuesta.text == INDEX
 
