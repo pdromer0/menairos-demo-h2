@@ -9,7 +9,7 @@
 - **Pasadas:** 0
 - **Hallazgos:** 16 (ya-cubierto 1, refuerza 2, contradiccion-interna 4, mejora 4, alcance-coste-autonomia 3, no-converge 2)
 - **Hallazgos que le llegaron a Pedro:** 3
-- **Revocado por Pedro:** 0 de 11 (0 %)
+- **Revocado por Pedro:** 0 de 12 (0 %)
 
 ## De Pedro
 
@@ -201,15 +201,18 @@
   **Revisión completa:** no
   **Mirar:** sin revisión completa
   **Estado:** resuelto
-
-## Sin resolver
-
 - **V1-R-16** · `docs/specs/hito-1.tareas.yaml` § T-04
   **Clase:** no-converge
   **Bloqueante:** no
   **Qué pasa:** El nuevo criterio comprueba dos respuestas sucesivas, pero no cubre el caso que ahora permite «Cargando × Se añade un libro». Si la petición anterior responde en último lugar, el título podría mostrar un año obsoleto aunque el test pase.
-  **Cambio:** Simplificar en vez de añadir otro criterio a T-04. Usar la regla de las peticiones antiguas que la página ya tiene en lugar de crear una nueva, y cambiar el criterio actual de dos respuestas sucesivas por uno de peticiones solapadas, de modo que T-04 sigue con 3 criterios. (1) En docs/specs/hito-1.md, «Título con el año», añadiría esta frase justo antes de la tabla «Estados del título»: «Como en «Estados de la página», «Llega la respuesta» y «Falla la petición» se refieren siempre a la última vez que se pidió el resumen; si llega la respuesta de una petición anterior, se ignora y el título no cambia.» La tabla queda igual y sin celdas vacías. (2) En docs/specs/hito-1.tareas.yaml, T-04, en el tercer criterio, cambiaría «se comprueba con dos respuestas sucesivas de años distintos, y el título muestra el año de la segunda» por «se comprueba con dos peticiones solapadas de años distintos en las que la primera responde después: el título muestra el año de la segunda». No añadiría ningún criterio nuevo.
-  **Apoyo:** docs/specs/hito-1.md, «Estados de la página»: dice que, si llega la respuesta de una petición anterior, se ignora. La celda «Cargando × Se añade un libro» («Pide los datos otra vez; sigue en Cargando») hace posibles las peticiones solapadas, pero «Estados del título» no recoge esa regla. Reglas de contenido 1 (lo comprobable va en los criterios) y 4 (tablas sin huecos). La pieza ya traía hallazgos en la vuelta anterior (no_converge). La simplificación no cambia alcance, coste, autonomía ni reglas de datos o seguridad, y sigue el comportamiento que ya está escrito para la página, así que no toca ninguna clase de Pedro.
+  **Cambio:** Simplificado: no se añade ningún criterio, T-04 sigue con 3. (1) En docs/specs/hito-1.md, «Título con el año» > «Estados del título», añadida justo antes de la tabla: «Como en «Estados de la página», «Llega la respuesta» y «Falla la petición» se refieren siempre a la última vez que se pidió el resumen; si llega la respuesta de una petición anterior, se ignora y el título no cambia.» La tabla no cambia y no tiene celdas vacías. (2) En docs/specs/hito-1.tareas.yaml, T-04, tercer criterio: «se comprueba con dos respuestas sucesivas de años distintos, y el título muestra el año de la segunda» pasa a «se comprueba con dos peticiones solapadas de años distintos en las que la primera responde después: el título muestra el año de la segunda».
+  **Apoyo:** La regla de las peticiones antiguas que ya está en docs/specs/hito-1.md, «Estados de la página», se usa también para el título. La regla 4 (tabla de estados sin celdas vacías) se cumple. La regla 5 también: T-04 sigue con 3 criterios. La simplificación no cambia el alcance, el coste, la autonomía ni las reglas de datos o seguridad.
   **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+
+## Sin resolver
+
+Ninguno.

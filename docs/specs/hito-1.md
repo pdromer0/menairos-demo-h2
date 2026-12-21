@@ -84,6 +84,10 @@ puesto el año, se conserva mientras se vuelve a pedir el resumen y si esa petic
 
 ### Estados del título
 
+Como en «Estados de la página», «Llega la respuesta» y «Falla la petición» se refieren siempre a la
+última vez que se pidió el resumen; si llega la respuesta de una petición anterior, se ignora y el
+título no cambia.
+
 | Estado | Se pide el resumen | Llega la respuesta | Falla la petición |
 | --- | --- | --- | --- |
 | Sin año | Sigue «Mis lecturas»; sigue en Sin año | Pone «Mis lecturas · AAAA» con su `anio`; pasa a Con año | Sigue «Mis lecturas»; sigue en Sin año |
