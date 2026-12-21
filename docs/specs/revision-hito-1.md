@@ -1,13 +1,14 @@
 # Revisión del hito 1 — Mis lecturas de punta a punta
 
-> **Formato:** 2. **Validaciones:** 1. **En curso:** sí. **Actualizado:** 2026-12-21.
+> **Formato:** 2. **Validaciones:** 1. **En curso:** no. **Actualizado:** 2026-12-21.
 
 ## Resumen
 
-- **Tiempo de Pedro:** 20 min (medido: cota superior)
-- **Vueltas:** 0
+- V1: vuelta 1, vuelta 2, vuelta 3, vuelta final, revisión corta; sin paradas.
+- **Tiempo de Pedro:** 20 min (medido: cota superior; 1 bloque sin respuesta no suma)
+- **Vueltas:** 5
 - **Pasadas:** 0
-- **Hallazgos:** 24 (ya-cubierto 1, refuerza 2, contradiccion-interna 6, mejora 7, alcance-coste-autonomia 5, no-converge 3)
+- **Hallazgos:** 25 (ya-cubierto 1, refuerza 2, contradiccion-interna 6, mejora 7, alcance-coste-autonomia 5, no-converge 4)
 - **Hallazgos que le llegaron a Pedro:** 5
 - **Revocado por Pedro:** 0 de 17 (0 %)
 
@@ -294,4 +295,12 @@
 
 ## Sin resolver
 
-Ninguno.
+- **V1-R-25** · `docs/specs/hito-1.md` § Estados de la página
+  **Clase:** no-converge
+  **Bloqueante:** no
+  **Qué pasa:** La nueva ubicación del mensaje de cambio fallido presupone que hay listas. Si tras un 404 llega una colección vacía o falla la carga, la página pasa a Vacía o Con error y no hay listas sobre las que mostrarlo, aunque debe seguir visible hasta la siguiente acción del lector.
+  **Cambio:** Propongo simplificar en vez de añadir otro caso. El mensaje de un cambio fallido tendría un único sitio fijo en la página, sin depender de que existan el libro o las listas. No escribo nada porque el modo es clasificar; en aplicar cambiaría tres sitios. (1) docs/specs/hito-1.md, «Estados de la página»: el párrafo bajo la tabla («El mensaje de un cambio que no se guardó sigue a la vista… con el mismo plazo.») pasaría a decir «El mensaje de un cambio que no se guardó se muestra siempre en el mismo sitio, justo debajo del recuento, pase la página a Con datos, Vacía o Con error, y sigue a la vista hasta la siguiente acción del lector.». (2) La misma tabla, celda Guardando × «El cambio no se guarda (404 u otro fallo)»: «Muestra junto al libro «Ese libro ya no existe»…» pasaría a «Muestra debajo del recuento «Ese libro ya no existe»…», y el resto de la celda no cambia. (3) docs/specs/hito-1.tareas.yaml, tercer criterio de T-02: «se ve su mensaje junto al libro, o encima de las listas si ese libro ya no está,» pasaría a «se ve su mensaje debajo del recuento, también si la página pasa a Vacía o Con error,». Con esto desaparecen la regla de respaldo y su hueco, y no hace falta parchear Vacía ni Con error. La tabla sigue sin celdas vacías, T-02 sigue teniendo 7 criterios y no cambia qué tareas son críticas.
+  **Apoyo:** El bucle marca no_converge: la misma pieza (dónde va el mensaje del cambio fallido) ya tuvo un hallazgo en la vuelta anterior, que añadió «encima de las listas». No toca ninguna clase de Pedro. No hay decisiones de Pedro sobre este mensaje y su sitio no viene de producto.md ni de diseno.md. Se mantienen el mismo texto y el mismo plazo, y no cambian el alcance, el coste ni la autonomía. Regla de contenido 4: la tabla «Estados de la página» sigue sin celdas vacías.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** sin-resolver

@@ -2,8 +2,8 @@
   "version": 1,
   "hito": 1,
   "validacion": 1,
-  "estado": "corta",
-  "paso": "clasificar",
+  "estado": "informe",
+  "paso": null,
   "vueltas": [
     {
       "estado": "vuelta-1",
@@ -325,8 +325,8 @@
           "big": null
         }
       ],
-      "cuentan": null,
-      "evento": null,
+      "cuentan": 0,
+      "evento": "revisión sin bloqueantes que cuenten",
       "aplicar": [],
       "paro": false
     }
