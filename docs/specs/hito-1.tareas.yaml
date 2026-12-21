@@ -72,4 +72,4 @@ tareas:
     criterios_aceptacion:
       - "Cuando GET /api/resumen responde, el <title> de la página principal pasa de «Mis lecturas» a «Mis lecturas · AAAA», con el anio de la respuesta."
       - "Mientras GET /api/resumen no ha respondido nunca, o si falla antes de responder, el <title> sigue siendo «Mis lecturas»; una vez puesto el año, una recarga que tarda o falla lo conserva."
-      - "Un test sin navegador comprueba la tabla «Estados del título» en todas sus celdas, con un año fijo en la respuesta simulada."
+      - "Un test sin navegador comprueba la tabla «Estados del título» en todas sus celdas, con años fijos en las respuestas simuladas; la celda «Con año × Llega la respuesta» se comprueba con dos respuestas sucesivas de años distintos, y el título muestra el año de la segunda."

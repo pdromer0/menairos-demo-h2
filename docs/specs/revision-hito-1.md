@@ -9,7 +9,7 @@
 - **Pasadas:** 0
 - **Hallazgos:** 15 (ya-cubierto 1, refuerza 2, contradiccion-interna 4, mejora 4, alcance-coste-autonomia 3, no-converge 1)
 - **Hallazgos que le llegaron a Pedro:** 3
-- **Revocado por Pedro:** 0 de 9 (0 %)
+- **Revocado por Pedro:** 0 de 11 (0 %)
 
 ## De Pedro
 
@@ -176,24 +176,32 @@
   **Revisión completa:** no
   **Mirar:** sin revisión completa
   **Estado:** resuelto
+- **V1-R-15** · `docs/specs/hito-1.tareas.yaml` § T-04
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** Con un único año fijo, el test de la celda «Con año × Llega la respuesta» también pasa si el título conserva siempre el primer año recibido.
+  **Cambio:** En docs/specs/hito-1.tareas.yaml, T-04, cambié el tercer criterio por este: «Un test sin navegador comprueba la tabla «Estados del título» en todas sus celdas, con años fijos en las respuestas simuladas; la celda «Con año × Llega la respuesta» se comprueba con dos respuestas sucesivas de años distintos, y el título muestra el año de la segunda.» Es la primera mejora aceptada en esta vuelta.
+  **Apoyo:** Regla de contenido 3: cuesta un criterio y evita un fallo probable (con un solo año, el test pasaría aunque el título se quedara con el primer año). docs/specs/hito-1.md, «Estados del título», celda Con año × Llega la respuesta: «Pone el `anio` de esa respuesta».
+  **Depende de:** ninguno
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
 
-## Sin resolver
+### no-converge
 
 - **V1-R-14** · `docs/specs/hito-1.tareas.yaml` § T-02
   **Clase:** no-converge
   **Bloqueante:** B4
   **Qué pasa:** (B4) El criterio exige cumplir todas las celdas salvo la columna «Se añade un libro», pero las tres primeras celdas de Cargando ahora incluyen ramas que requieren un alta durante la carga. T-02 todavía no dispone del formulario que permite provocar ese evento.
-  **Cambio:** No haría el parche que se propone (sacar de T-02 las ramas condicionadas y pasarlas a T-03). Simplificaría la fila Cargando de docs/specs/hito-1.md, «Estados de la página», para que las ramas condicionadas desaparezcan. (1) La celda Cargando × «Se añade un libro» pasaría a decir: «Pide los datos otra vez; sigue en Cargando». (2) Las tres primeras celdas de Cargando perderían el «Si se anotó un alta durante esta carga, … Si no,» y volverían a su texto simple: «Muestra el recuento y las dos listas; pasa a Con datos», «Muestra el recuento y «Aún no hay libros. Añade el primero»; pasa a Vacía» y «Muestra «No se pudieron cargar tus libros» y el botón «Reintentar»; pasa a Con error». (3) Al párrafo de antes de la tabla le añadiría: «“Llegan los datos” y “Falla la carga” se refieren siempre a la última vez que se pidieron los datos; si llega la respuesta de una petición anterior, se ignora». Con esto, ninguna celda de las columnas que son de T-02 depende de un alta, y el criterio de T-02 («salvo la columna «Se añade un libro»») y el de T-03 («cumple la columna «Se añade un libro»») se pueden cumplir tal como están, sin tocar docs/specs/hito-1.tareas.yaml. Quien usa la página ve lo mismo que hoy: no se muestra un resultado que no incluya el alta, y la recarga que sigue trae el libro nuevo. La tabla sigue sin celdas vacías.
-  **Apoyo:** Marca no_converge del bucle: la fila Cargando ya tuvo un hallazgo en la vuelta anterior, V1 R (B1) en docs/specs/revision-hito-1.md, y su parche es lo que crea este B4. Regla de contenido 1: la especificación dice qué pasa y el cómo («anota») lo decide quien implementa. Regla 4: la tabla queda sin celdas vacías. La simplificación no toca ninguna clase de Pedro porque no cambia nada visible, ni el alcance, ni el coste, ni qué tareas son críticas, ni los datos.
+  **Cambio:** En lugar de poner otro parche, simplifiqué la fila Cargando de docs/specs/hito-1.md, «Estados de la página». (1) La celda Cargando × «Se añade un libro» dice ahora «Pide los datos otra vez; sigue en Cargando». (2) De las tres primeras celdas de Cargando quité la condición «Si se anotó un alta durante esta carga…». Ahora dicen: «Muestra el recuento y las dos listas; pasa a Con datos», «Muestra el recuento y «Aún no hay libros. Añade el primero»; pasa a Vacía» y «Muestra «No se pudieron cargar tus libros» y el botón «Reintentar»; pasa a Con error». (3) Al párrafo de antes de la tabla le añadí: «Llegan los datos» y «Falla la carga» se refieren siempre a la última vez que se pidieron los datos; si llega la respuesta de una petición anterior, se ignora. Con esto, ninguna de las columnas de T-02 depende ya de un alta, y los criterios de T-02 y T-03 se pueden cumplir sin cambiarlos, así que docs/specs/hito-1.tareas.yaml queda igual. Lo que ve el usuario no cambia. Releí la tabla: no tiene celdas vacías.
+  **Apoyo:** Marca no_converge del bucle. Regla de contenido 2 (B4, criterio imposible) y regla 4 (tabla de estados sin celdas vacías). La simplificación no toca ninguna clase de Pedro: no cambia lo que ve el usuario, ni el alcance, ni qué tareas son críticas.
   **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
-- **V1-R-15** · `docs/specs/hito-1.tareas.yaml` § T-04
-  **Clase:** mejora
-  **Bloqueante:** no
-  **Qué pasa:** Con un único año fijo, el test de la celda «Con año × Llega la respuesta» también pasa si el título conserva siempre el primer año recibido.
-  **Cambio:** En docs/specs/hito-1.tareas.yaml, T-04, cambiaría el tercer criterio por este: «Un test sin navegador comprueba la tabla «Estados del título» en todas sus celdas, con años fijos en las respuestas simuladas; la celda «Con año × Llega la respuesta» se comprueba con dos respuestas sucesivas de años distintos, y el título muestra el año de la segunda.» Es la primera mejora aceptada en esta vuelta, así que no pasa del tope de cinco.
-  **Apoyo:** Regla de contenido 3: cuesta una frase del criterio y evita un fallo probable (quedarse con el primer año recibido pasaría el test). La celda «Con año × Llega la respuesta» de docs/specs/hito-1.md, «Estados del título», ya dice «Pone el `anio` de esa respuesta»; el cambio solo hace que el criterio lo compruebe.
-  **Depende de:** ninguno
-  **Decidido por:** sin-decidir
-  **Estado:** abierto
+  **Decidido por:** solucionador
+  **Revisión completa:** no
+  **Mirar:** sin revisión completa
+  **Estado:** resuelto
+
+## Sin resolver
+
+Ninguno.

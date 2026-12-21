@@ -47,11 +47,13 @@ cualquiera.
 
 La página empieza en Cargando al abrirse. «Pide los datos» quiere decir pedir otra vez `GET
 /api/libros` y `GET /api/resumen`. Mientras está en Cargando tras haber mostrado datos, sigue
-mostrando los anteriores; la primera vez, muestra «Cargando…».
+mostrando los anteriores; la primera vez, muestra «Cargando…». «Llegan los datos» y «Falla la carga»
+se refieren siempre a la última vez que se pidieron los datos; si llega la respuesta de una petición
+anterior, se ignora.
 
 | Estado | Llegan los datos, con algún libro | Llegan los datos, sin ningún libro | Falla la carga | Se pulsa «Reintentar» | Se pulsa «Marcar como leído» o «Devolver a pendiente» | El cambio se guarda (200) | El cambio no se guarda (404 u otro fallo) | Se añade un libro |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Cargando | Si se anotó un alta durante esta carga, pide los datos otra vez sin mostrar este resultado; sigue en Cargando. Si no, muestra el recuento y las dos listas; pasa a Con datos | Si se anotó un alta durante esta carga, pide los datos otra vez sin mostrar este resultado; sigue en Cargando. Si no, muestra el recuento y «Aún no hay libros. Añade el primero»; pasa a Vacía | Si se anotó un alta durante esta carga, pide los datos otra vez sin mostrar este resultado; sigue en Cargando. Si no, muestra «No se pudieron cargar tus libros» y el botón «Reintentar»; pasa a Con error | Se ignora; sigue en Cargando | Se ignora, porque los botones están desactivados; sigue en Cargando | Se ignora; sigue en Cargando | Se ignora; sigue en Cargando | Anota que hay que pedir los datos otra vez al acabar la carga en curso; sigue en Cargando |
+| Cargando | Muestra el recuento y las dos listas; pasa a Con datos | Muestra el recuento y «Aún no hay libros. Añade el primero»; pasa a Vacía | Muestra «No se pudieron cargar tus libros» y el botón «Reintentar»; pasa a Con error | Se ignora; sigue en Cargando | Se ignora, porque los botones están desactivados; sigue en Cargando | Se ignora; sigue en Cargando | Se ignora; sigue en Cargando | Pide los datos otra vez; sigue en Cargando |
 | Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora, porque no hay libros; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Pide los datos; pasa a Cargando |
 | Con datos | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Envía el cambio de ese libro y desactiva los botones de las listas; pasa a Guardando | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Pide los datos; pasa a Cargando |
 | Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora, porque los botones están desactivados; sigue en Guardando | Pide los datos; pasa a Cargando | Muestra junto al libro «Ese libro ya no existe» (404) o «No se pudo guardar el cambio. Inténtalo de nuevo» (otro fallo) y pide los datos; pasa a Cargando | Pide los datos cuando se resuelva el cambio; sigue en Guardando |
