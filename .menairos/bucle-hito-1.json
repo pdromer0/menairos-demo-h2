@@ -3,7 +3,7 @@
   "hito": 1,
   "validacion": 1,
   "estado": "vuelta-2",
-  "paso": "revisar",
+  "paso": "clasificar",
   "vueltas": [
     {
       "estado": "vuelta-1",
@@ -160,8 +160,31 @@
     },
     {
       "estado": "vuelta-2",
-      "inicio": null,
-      "revision": null,
+      "inicio": "64c2384a6d2ee6a2b3b3574ec4e5d13748999da9",
+      "revision": [
+        {
+          "id": "V1-R-14",
+          "section": "Bloqueantes",
+          "document": "docs/specs/hito-1.tareas.yaml",
+          "heading": "T-02",
+          "problem": "(B4) El criterio exige cumplir todas las celdas salvo la columna «Se añade un libro», pero las tres primeras celdas de Cargando ahora incluyen ramas que requieren un alta durante la carga. T-02 todavía no dispone del formulario que permite provocar ese evento.",
+          "change": "Excluir también de T-02 las ramas condicionadas por un alta y asignar a T-03 la comprobación de las tres.",
+          "case": "B4",
+          "no_converge": true,
+          "big": null
+        },
+        {
+          "id": "V1-R-15",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-1.tareas.yaml",
+          "heading": "T-04",
+          "problem": "Con un único año fijo, el test de la celda «Con año × Llega la respuesta» también pasa si el título conserva siempre el primer año recibido.",
+          "change": "Comprobar esa celda con dos respuestas sucesivas de años distintos y verificar que se muestra el segundo.",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        }
+      ],
       "cuentan": null,
       "evento": null,
       "aplicar": [],
