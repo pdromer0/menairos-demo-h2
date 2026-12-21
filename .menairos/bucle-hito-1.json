@@ -3,7 +3,7 @@
   "hito": 1,
   "validacion": 1,
   "estado": "final",
-  "paso": "revisar",
+  "paso": "clasificar",
   "vueltas": [
     {
       "estado": "vuelta-1",
@@ -213,8 +213,97 @@
     },
     {
       "estado": "final",
-      "inicio": null,
-      "revision": null,
+      "inicio": "e04509fd83911809fc123316dc64bde4d2b33eb5",
+      "revision": [
+        {
+          "id": "V1-R-17",
+          "section": "Bloqueantes",
+          "document": "docs/specs/hito-1.tareas.yaml",
+          "heading": "T-01",
+          "problem": "(B4) El último criterio exige enviar una petición externa con una cabecera de autorización y anotar en el PR que se denegó. Ningún documento garantiza esa denegación. Si la petición llega a su destino, es imposible cumplir el criterio sin falsear el resultado.",
+          "change": "Eliminar el criterio de la petición externa, ajeno a los cuatro casos de uso.",
+          "case": "B4",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-18",
+          "section": "Bloqueantes",
+          "document": "docs/specs/hito-1.tareas.yaml",
+          "heading": "T-02",
+          "problem": "(B4) El tercer criterio exige que tras un 200 cambien la lista y el recuento. Devolver a pendiente un libro leído el año anterior cambia la lista, pero el recuento debe permanecer igual según CU-04. Además, el contrato admite respuestas 200 sin cambio de estado.",
+          "change": "Exigir que tras un 200 y una recarga correcta se muestren las listas y el recuento devueltos por la API, aunque el recuento no varíe.",
+          "case": "B4",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-19",
+          "section": "Bloqueantes",
+          "document": "docs/specs/hito-1.tareas.yaml",
+          "heading": "T-03",
+          "problem": "(B4) El cuarto criterio exige que tras un 201 aparezca el libro y el recuento no cambie. La tabla de la página permite añadir durante Guardando, cuando un marcado simultáneo puede aumentar el recuento. También permite que falle la carga posterior al 201, en cuyo caso no se muestran las listas.",
+          "change": "Condicionar la aparición del libro al éxito de la carga posterior y exigir que el alta por sí sola no altere el recuento.",
+          "case": "B4",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-20",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-1.tareas.yaml",
+          "heading": "T-01",
+          "problem": "Falta `critica`. La tarea crea y reutiliza el fichero persistente del lector, modifica los datos existentes y determina en qué interfaces queda accesible una API sin autenticación.",
+          "change": "Añadir `critica: true` a T-01.",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-21",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-1.tareas.yaml",
+          "heading": "T-01",
+          "problem": "CU-01 permite dos entradas con el mismo título y autor, pero ningún criterio ni paso de la validación comprueba que se conserven como libros independientes.",
+          "change": "Añadir un criterio que compruebe que dos altas idénticas crean libros con identificadores distintos y que marcar uno deja el otro pendiente.",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-22",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-1.md",
+          "heading": "Estados de la página",
+          "problem": "La celda Guardando × El cambio no se guarda coloca el mensaje junto al libro y exige conservarlo hasta la siguiente acción. Tras un 404, la recarga puede eliminar ese libro de la lista y dejar el mensaje sin ubicación.",
+          "change": "Indicar que, si desaparece la fila, el mensaje se mantiene encima de las listas hasta la siguiente acción del lector.",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-23",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-1.md",
+          "heading": "Estados del formulario",
+          "problem": "En Enviando solo se desactiva «Añadir». Si el lector empieza a escribir otro libro antes de recibir el 201, la celda Enviando × La API responde 201 borra también lo recién escrito.",
+          "change": "Indicar que los dos campos quedan temporalmente desactivados durante Enviando y vuelven a estar disponibles al salir de ese estado.",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-24",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-1.tareas.yaml",
+          "heading": "T-04",
+          "problem": "La dependencia de T-03 obliga a esperar al formulario aunque el título solo utiliza el resumen y la página de T-02. Ningún criterio de T-04 requiere añadir libros.",
+          "change": "Dejar únicamente T-02 en `depende_de`.",
+          "case": "no",
+          "no_converge": true,
+          "big": null
+        }
+      ],
       "cuentan": null,
       "evento": null,
       "aplicar": [],

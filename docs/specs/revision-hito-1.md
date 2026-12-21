@@ -76,8 +76,7 @@
   **Apoyo:** docs/producto.md, CU-02 («La fecha de lectura es siempre la de hoy […]; no se puede elegir otra»), docs/diseno.md, §API (`POST /api/libros/{id}/leido` no recibe nada) y la decisión de V1-R-11.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** descartado: No hay nada que decidir aparte. docs/producto.md, CU-02, ya fija que la fecha es siempre la de hoy, y al resolver V1-R-11 se quita el criterio de T-02 que pedía elegirla. T-02 no espera a ningún cambio del contrato.
 
 ### refuerza
@@ -90,8 +89,7 @@
   **Apoyo:** Regla de contenido 4 (la tabla de estados tiene que cubrir cada evento y decir a qué estado va) y docs/diseno.md, §Web («lo que enseña es siempre lo que devuelve la API»).
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 - **V1-R-08** · `docs/specs/hito-1.md` § Título con el año
   **Clase:** refuerza
@@ -101,8 +99,7 @@
   **Apoyo:** Regla de contenido 4: el título tiene dos estados y le faltaba su tabla. Es `refuerza` y no cuenta en el tope de mejoras.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 
 ### contradiccion-interna
@@ -115,8 +112,7 @@
   **Apoyo:** docs/diseno.md, §Servicio («Sirve la web construida en `/` y la API en `/api`») y §Arquitectura: la web tiene que poder cargarse. Regla 2, B4: tal como estaba, el criterio no se podía cumplir. Se queda la versión que coincide con diseno.md.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 - **V1-R-03** · `docs/diseno.md` § Datos
   **Clase:** contradiccion-interna
@@ -126,8 +122,7 @@
   **Apoyo:** docs/diseno.md, §API, `GET /api/libros` («a igual fecha, el último marcado primero»), frente a §Datos, que no guardaba ese momento. Se queda la versión del contrato. docs/producto.md, Criterios de éxito: lo guardado sigue igual tras reiniciar.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 - **V1-R-10** · `docs/specs/hito-1.md` § Página principal
   **Clase:** contradiccion-interna
@@ -137,8 +132,7 @@
   **Apoyo:** docs/diseno.md, §API: la respuesta de `GET /api/resumen` es `{"anio": AAAA, "leidos": entero}`, y docs/specs/hito-1.md, §Servicio y API, pide seguirla «sin añadir ni quitar nada». Se queda la versión del contrato y quien usa la web no nota nada.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 - **V1-R-11** · `docs/specs/hito-1.tareas.yaml` § T-02
   **Clase:** contradiccion-interna
@@ -148,8 +142,7 @@
   **Apoyo:** Tres documentos coinciden en que la fecha no se elige: docs/producto.md, CU-02 («no se puede elegir otra»); docs/diseno.md, §API (`POST …/leido` no recibe nada); y docs/specs/hito-1.md, §Servicio y API («sin añadir ni quitar nada»). Se queda la versión de producto.md, así que lo que ve el usuario no cambia.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 
 ### mejora
@@ -162,8 +155,7 @@
   **Apoyo:** Regla de contenido 3: cuesta una línea y evita un fallo probable, como el de `total` frente a `leidos` (V1-R-10). docs/diseno.md, §API, se presenta como el «contrato único entre la web y el servicio», y T-03 ya lo cita.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 - **V1-R-09** · `docs/specs/hito-1.md` § Validación funcional
   **Clase:** mejora
@@ -173,8 +165,7 @@
   **Apoyo:** Regla de contenido 3: cuesta una frase y evita un fallo seguro a partir de 2027. docs/diseno.md, §API («el año en curso de la máquina»).
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 - **V1-R-15** · `docs/specs/hito-1.tareas.yaml` § T-04
   **Clase:** mejora
@@ -184,8 +175,7 @@
   **Apoyo:** Regla de contenido 3: cuesta un criterio y evita un fallo probable (con un solo año, el test pasaría aunque el título se quedara con el primer año). docs/specs/hito-1.md, «Estados del título», celda Con año × Llega la respuesta: «Pone el `anio` de esa respuesta».
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 
 ### no-converge
@@ -198,8 +188,7 @@
   **Apoyo:** Marca no_converge del bucle. Regla de contenido 2 (B4, criterio imposible) y regla 4 (tabla de estados sin celdas vacías). La simplificación no toca ninguna clase de Pedro: no cambia lo que ve el usuario, ni el alcance, ni qué tareas son críticas.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 - **V1-R-16** · `docs/specs/hito-1.tareas.yaml` § T-04
   **Clase:** no-converge
@@ -209,8 +198,7 @@
   **Apoyo:** La regla de las peticiones antiguas que ya está en docs/specs/hito-1.md, «Estados de la página», se usa también para el título. La regla 4 (tabla de estados sin celdas vacías) se cumple. La regla 5 también: T-04 sigue con 3 criterios. La simplificación no cambia el alcance, el coste, la autonomía ni las reglas de datos o seguridad.
   **Depende de:** ninguno
   **Decidido por:** solucionador
-  **Revisión completa:** no
-  **Mirar:** sin revisión completa
+  **Revisión completa:** sí
   **Estado:** resuelto
 
 ## Sin resolver
