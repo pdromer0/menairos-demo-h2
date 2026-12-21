@@ -122,5 +122,18 @@ def test_los_tests_nunca_usan_el_fichero_por_defecto(data_file: Path) -> None:
     # La variable de entorno que fija conftest.py apunta a otro sitio, y create_app pide
     # siempre la ruta: no hay forma de llegar al fichero del lector por descuido.
     assert config.data_path() != config.default_data_path()
-    create_app(data_file)
-    assert not config.default_data_path().exists()
+
+    def estado() -> tuple[int, int] | None:
+        # Lo que hay en la máquina (el lector puede tener ya su fichero): se compara
+        # lo de antes con lo de después, no se exige que no exista.
+        try:
+            ficha = config.default_data_path().stat()
+        except FileNotFoundError:
+            return None
+        return ficha.st_mtime_ns, ficha.st_size
+
+    antes = estado()
+    cliente = TestClient(create_app(data_file))
+    libro = cliente.post("/api/libros", json={"titulo": "Dune", "autor": "A"}).json()
+    cliente.post(f"/api/libros/{libro['id']}/leido")
+    assert estado() == antes

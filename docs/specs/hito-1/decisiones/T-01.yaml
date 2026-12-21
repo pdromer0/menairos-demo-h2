@@ -74,3 +74,12 @@ decisiones:
     reversibilidad: reversible
     por_que_no_escalo: "T-03 pinta el mensaje tal cual y funciona con cualquier texto."
     decidido_por: agente
+  - id: T-01-D9
+    decision: "«Que no empiece por /api» se entiende por segmentos de la ruta: solo /api y /api/... son de la API; /apiario o /apis son rutas de la web y devuelven index.html."
+    motivo: "La web es de una sola página y sus rutas son suyas; tratar como API todo lo que empiece por esas tres letras daría un 404 en JSON a rutas que no son de la API."
+    alternativas:
+      - "Prefijo literal: todo lo que empiece por «/api», también /apiario, responde 404 de la API."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "La API del contrato vive bajo /api/ y no define rutas como /apiario; cambiarlo es una condición en app.py y un test."
+    decidido_por: agente

@@ -46,9 +46,13 @@ def test_main_arranca_solo_en_127_0_0_1_y_con_el_puerto_de_la_variable(
 ) -> None:
     llamadas: list[dict] = []
     monkeypatch.setattr(cli.uvicorn, "run", lambda app, **kw: llamadas.append(kw))
-    monkeypatch.setenv("MIS_LECTURAS_DATOS", str(tmp_path / "d.sqlite3"))
+    datos = tmp_path / "d.sqlite3"
+    monkeypatch.setenv("MIS_LECTURAS_DATOS", str(datos))
     cli.main()
     assert llamadas == [{"host": "127.0.0.1", "port": 8000}]
+    assert (
+        datos.is_file()
+    )  # el servicio usa el fichero de la variable, no el de siempre
     monkeypatch.setenv("MIS_LECTURAS_PUERTO", "8123")
     cli.main()
     assert llamadas[-1] == {"host": "127.0.0.1", "port": 8123}
@@ -130,6 +134,7 @@ def test_el_proceso_real_escucha_solo_en_127_0_0_1_y_conserva_los_datos(
 
     proceso = arrancar()
     try:
+        assert datos.is_file()  # el fichero elegido con MIS_LECTURAS_DATOS, no otro
         assert escuchando(puerto) == [
             LOOPBACK_HEX
         ]  # ni 0.0.0.0, ni IPv6, ni otra interfaz
