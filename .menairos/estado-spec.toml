@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 6
+fase_actual = 7
 
 [fase.1]
 estado = "cerrada"
@@ -23,7 +23,8 @@ estado = "cerrada"
 resumen = "Un servicio local en 127.0.0.1 sirve la web construida y la API /api (5 rutas, 422/404, sin autenticación) sobre un fichero SQLite fuera de git; aspecto claro y sobrio con accesibilidad mínima; e2e con API simulada y punta a punta en la validación"
 
 [fase.6]
-estado = "pendiente"
+estado = "cerrada"
+resumen = "Local en la máquina de Pedro e integración en GitHub Actions; repo público pdromer0/menairos-demo-h2, modo automático, docs de FastAPI, React y React Router para la sesión"
 
 [fase.7]
 estado = "pendiente"
