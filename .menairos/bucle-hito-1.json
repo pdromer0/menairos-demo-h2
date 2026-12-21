@@ -3,7 +3,7 @@
   "hito": 1,
   "validacion": 1,
   "estado": "pasada",
-  "paso": "revisar",
+  "paso": "clasificar",
   "vueltas": [
     {
       "estado": "pasada",
@@ -49,8 +49,42 @@
     },
     {
       "estado": "pasada",
-      "inicio": null,
-      "revision": null,
+      "inicio": "4a3e00d4a142c64e47ef3767f595ed78bca64ece",
+      "revision": [
+        {
+          "id": "V1-R-26",
+          "section": "Mejoras",
+          "document": "docs/diseno.md",
+          "heading": "API",
+          "problem": "El nuevo criterio de T-01 exige que dos altas idénticas creen libros con identificadores distintos e independientes. El contrato de `POST /api/libros` no recoge expresamente esa garantía.",
+          "change": "Añadir al contrato que cada alta válida crea un libro independiente con un identificador nuevo, aunque coincidan título y autor.",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-27",
+          "section": "Mejoras",
+          "document": "docs/specs/hito-1.tareas.yaml",
+          "heading": "T-02",
+          "problem": "El criterio modificado exige mostrar el mensaje debajo del recuento incluso en Con error, pero «Estados de la página» contempla que el recuento no esté visible y sitúa entonces el mensaje debajo del encabezado.",
+          "change": "Incluir en el criterio la ubicación alternativa debajo del encabezado cuando no se vea el recuento.",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        },
+        {
+          "id": "V1-R-28",
+          "section": "Predicción de paradas",
+          "document": "docs/specs/hito-1.tareas.yaml",
+          "heading": "T-01",
+          "problem": "El último criterio admite cualquier resultado de la prueba, pero sigue exigiendo ejecutar una petición externa con una cabecera de autorización. Un agente sujeto a restricciones de red o de envío de credenciales puede detenerse antes de ejecutarla.",
+          "change": "¿Cuenta como realizada la prueba si el entorno impide iniciar la petición? Recomiendo aceptar la constancia de esa restricción en el PR sin exigir que se envíe la petición ni que se soliciten permisos adicionales.",
+          "case": "no",
+          "no_converge": false,
+          "big": null
+        }
+      ],
       "cuentan": null,
       "evento": null,
       "aplicar": [],
