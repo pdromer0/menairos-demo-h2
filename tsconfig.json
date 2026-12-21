@@ -14,8 +14,9 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "rootDirs": ["web", "web/.react-router/types"]
   },
-  "include": ["web", "*.ts"],
+  "include": ["web", "*.ts", "web/.react-router/types/**/*"],
   "exclude": ["web/dist"]
 }
