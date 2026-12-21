@@ -1,43 +1,101 @@
-# Hito 1 — Primer hito
+# Hito 1 — Mis lecturas de punta a punta
 
 > **Estado:** borrador (2026-12-21). Tareas: `hito-1.tareas.yaml`. Objetivo,
 > criterios de salida y demo funcional: `../hitos.md`.
 
 ## Objetivo
 
-<!-- Qué se construye en el hito y por qué, en pocas líneas. -->
+Construir «Mis lecturas» completo en local: el servicio con la API y el fichero de datos de
+`diseno.md`, y una página principal desde la que se cumplen los cuatro casos de uso de `producto.md`.
+Las dependencias ya están instaladas desde el hito 0: ninguna tarea añade otra. Si una tarea necesita
+una que falta, la sesión no la añade y lo dice.
 
-## Bloque de trabajo
+## Servicio y API
 
-<!--
-Una sección por bloque de trabajo, con su nombre como título: qué se construye, cómo se comporta
-y sus casos límite. Las tareas enlazan estas secciones por su ancla.
+Lo que construye T-01 y usan todas las demás.
 
-Aquí va lo que comparten varias tareas del hito. Dice qué debe pasar, no cómo se programa: eso lo
-decide quien implementa, y los nombres internos no van en ningún documento. Lo que ve el usuario y
-los contratos entre piezas van en producto.md y diseno.md; lo comprobable, en los criterios de
-cada tarea (hito-N.tareas.yaml).
+- **Arranque:** `uv run mis-lecturas` arranca el servicio. Escucha solo en `127.0.0.1`, en el puerto
+  8000 o en el de la variable `MIS_LECTURAS_PUERTO`.
+- **Datos:** el fichero SQLite es el de la variable `MIS_LECTURAS_DATOS` o, sin ella, uno dentro de
+  una carpeta del proyecto que git ignora. Si no existe, se crea vacío.
+- **API:** las cinco rutas, sus errores y la tabla de estados del libro, tal como las define
+  `diseno.md` §API, sin añadir ni quitar nada.
+- **Web:** si existe la web construida (la carpeta que deja `npm run build`), el servicio la sirve en
+  `/`, y cualquier ruta que no empiece por `/api` devuelve su `index.html`. Si no existe, `/` responde
+  404 con un texto que dice que falta construir la web.
+- **Fechas en los tests:** «hoy» se puede fijar en los tests, que nunca dependen del reloj real.
 
-Tabla de estados: para todo lo que tenga dos estados o más. Filas: los estados; columnas: los
-eventos; cada celda, qué pasa y a qué estado va. La primera cabecera empieza por «Estado» y
-ninguna celda queda vacía:
+## Página principal
 
-```text
-| Estado | Se envía | Se cancela |
-| --- | --- | --- |
-| Borrador | Se guarda; pasa a Enviado | No pasa nada; sigue en Borrador |
-| Enviado | Se ignora; sigue en Enviado | Se anula; pasa a Cancelado |
-| Cancelado | Se ignora; sigue en Cancelado | Se ignora; sigue en Cancelado |
-```
--->
+Lo que construye T-02 y amplían T-03 y T-04. Hay una sola página, en `/`, con este orden de arriba
+abajo:
+
+1. El encabezado «Mis lecturas» y el recuento: «Este año llevas N libros leídos» (en singular, «1
+   libro leído»), con el `leidos` de `GET /api/resumen`.
+2. El formulario para añadir (lo añade T-03).
+3. «Pendientes»: cada libro con su título, su autor y el botón «Marcar como leído».
+4. «Leídos»: cada libro con su título, su autor, su fecha de lectura en `DD/MM/AAAA` y el botón
+   «Devolver a pendiente».
+
+El orden de cada lista es el que da `GET /api/libros`. Una lista sin libros dice «Ninguno todavía».
+Los títulos y los autores se pintan siempre como texto. Los datos de la página son los de las dos
+rutas `GET` juntas: «llegan los datos» cuando han respondido las dos, y «falla la carga» si falla
+cualquiera.
+
+### Estados de la página
+
+La página empieza en Cargando al abrirse. «Pide los datos» quiere decir pedir otra vez `GET
+/api/libros` y `GET /api/resumen`. Mientras está en Cargando tras haber mostrado datos, sigue
+mostrando los anteriores; la primera vez, muestra «Cargando…».
+
+| Estado | Llegan los datos, con algún libro | Llegan los datos, sin ningún libro | Falla la carga | Se pulsa «Reintentar» | Se pulsa «Marcar como leído» o «Devolver a pendiente» | El cambio se guarda (200) | El cambio no se guarda (404 u otro fallo) | Se añade un libro |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Cargando | Muestra el recuento y las dos listas; pasa a Con datos | Muestra el recuento y «Aún no hay libros. Añade el primero»; pasa a Vacía | Muestra «No se pudieron cargar tus libros» y el botón «Reintentar»; pasa a Con error | Se ignora; sigue en Cargando | Se ignora, porque los botones están desactivados; sigue en Cargando | Se ignora; sigue en Cargando | Se ignora; sigue en Cargando | Pide los datos otra vez cuando acabe la carga en curso; sigue en Cargando |
+| Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora, porque no hay libros; sigue en Vacía | Se ignora; sigue en Vacía | Se ignora; sigue en Vacía | Pide los datos; pasa a Cargando |
+| Con datos | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Envía el cambio de ese libro y desactiva los botones de las listas; pasa a Guardando | Se ignora; sigue en Con datos | Se ignora; sigue en Con datos | Pide los datos; pasa a Cargando |
+| Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora; sigue en Guardando | Se ignora, porque los botones están desactivados; sigue en Guardando | Pide los datos; pasa a Cargando | Muestra junto al libro «Ese libro ya no existe» (404) o «No se pudo guardar el cambio. Inténtalo de nuevo» (otro fallo) y pide los datos; pasa a Cargando | Pide los datos cuando se resuelva el cambio; sigue en Guardando |
+| Con error | Se ignora; sigue en Con error | Se ignora; sigue en Con error | Se ignora; sigue en Con error | Quita el mensaje y pide los datos; pasa a Cargando | Se ignora, porque no hay listas; sigue en Con error | Se ignora; sigue en Con error | Se ignora; sigue en Con error | Pide los datos; pasa a Cargando |
+
+El mensaje de un cambio que no se guardó sigue a la vista hasta la siguiente acción del lector.
+
+## Añadir libros
+
+Lo que construye T-03: un formulario encima de las listas, con los campos «Título» y «Autor» (cada
+uno con su etiqueta visible) y el botón «Añadir». Intro en cualquiera de los dos campos equivale a
+pulsar «Añadir». Un campo «vacío» es el que está vacío o solo tiene espacios.
+
+### Estados del formulario
+
+| Estado | Se pulsa «Añadir» con los dos campos rellenos | Se pulsa «Añadir» con algún campo vacío | La API responde 201 | La API responde 422 | Falla el envío (otro código o sin respuesta) |
+| --- | --- | --- | --- | --- | --- |
+| Listo | Envía `POST /api/libros` y desactiva «Añadir»; pasa a Enviando | No envía nada y dice junto a cada campo vacío qué falta; pasa a Con error | Se ignora; sigue en Listo | Se ignora; sigue en Listo | Se ignora; sigue en Listo |
+| Enviando | Se ignora, porque «Añadir» está desactivado; sigue en Enviando | Se ignora, porque «Añadir» está desactivado; sigue en Enviando | Vacía los dos campos, pone el foco en «Título», reactiva «Añadir» y la página recibe «Se añade un libro»; pasa a Listo | Muestra el mensaje de la API, conserva lo escrito y reactiva «Añadir»; pasa a Con error | Muestra «No se pudo añadir el libro. Inténtalo de nuevo», conserva lo escrito y reactiva «Añadir»; pasa a Con error |
+| Con error | Quita los mensajes, envía `POST /api/libros` y desactiva «Añadir»; pasa a Enviando | Cambia los mensajes por lo que falta ahora; sigue en Con error | Se ignora; sigue en Con error | Se ignora; sigue en Con error | Se ignora; sigue en Con error |
+
+## Título con el año
+
+Lo que cambia T-04. T-02 deja el `<title>` de la página principal en «Mis lecturas». T-04 lo cambia
+a «Mis lecturas · AAAA», con el `anio` de `GET /api/resumen`. Mientras esa respuesta no ha llegado,
+o si falla, el título sigue siendo «Mis lecturas».
 
 ## Validación funcional
 
-<!--
-Las comprobaciones del hito, una por elemento de lista. Una automática empieza por ✅ y termina con
-un guion largo y su orden entre comillas invertidas; una que juzga una persona empieza por 👁.
-`menairos spec validar` exige al menos una (E10).
--->
+- ✅ Los tests del servicio y de la API pasan — `uv run --frozen pytest`
+- ✅ El código Python pasa el lint — `uv run --frozen ruff check .`
+- ✅ El código Python pasa la comprobación de tipos — `uv run --frozen pyright`
+- ✅ La web pasa el lint — `npm run lint`
+- ✅ La web pasa la comprobación de tipos — `npm run typecheck`
+- ✅ Los tests de la web sin navegador pasan — `npm run test`
+- ✅ La web se construye — `npm run build`
+- ✅ Los tests de navegador de humo pasan — `npm run test:e2e`
+- 👁 Con un fichero de datos nuevo (`MIS_LECTURAS_DATOS`), tras `npm run build` y `uv run
+  mis-lecturas`, Pedro abre `http://127.0.0.1:8000`: ve «Aún no hay libros», el recuento a 0 y el
+  título «Mis lecturas · 2026» (el año en curso).
+- 👁 Añade dos libros, marca uno como leído y ve un pendiente, un leído con la fecha de hoy y el
+  recuento a 1.
+- 👁 Para y vuelve a arrancar el servicio: los dos libros, el estado y la fecha siguen igual. Devuelve
+  el leído a pendiente y el recuento baja a 0.
+- 👁 Repite un paso solo con el teclado: llega a todo, el foco se ve siempre y el texto se lee bien.
 
 ## Anexo
 

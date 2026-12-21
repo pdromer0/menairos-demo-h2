@@ -1,6 +1,6 @@
 # Lo escribe «menairos spec»: no se edita a mano.
 version = 1
-fase_actual = 7
+fase_actual = 8
 
 [fase.1]
 estado = "cerrada"
@@ -27,7 +27,8 @@ estado = "cerrada"
 resumen = "Local en la máquina de Pedro e integración en GitHub Actions; repo público pdromer0/menairos-demo-h2, modo automático, docs de FastAPI, React y React Router para la sesión"
 
 [fase.7]
-estado = "pendiente"
+estado = "cerrada"
+resumen = "Hito 0 = entorno + PR de dependencias de Pedro; hito 1 «Mis lecturas de punta a punta», único hito de producto, con objetivo, contenido, criterios de salida y demo de 6 pasos"
 
 [fase.8]
 estado = "pendiente"

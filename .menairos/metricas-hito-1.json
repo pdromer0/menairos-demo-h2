@@ -12,6 +12,12 @@
       "bloque": "tecnico-a",
       "presentado": "2026-12-21T15:38:45Z",
       "respondido": "2026-12-21T15:39:49Z"
+    },
+    {
+      "origen": "crear-spec",
+      "bloque": "tecnico-b",
+      "presentado": "2026-12-21T15:46:20Z",
+      "respondido": "2026-12-21T16:04:16Z"
     }
   ],
   "revocados": []
