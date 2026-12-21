@@ -3,7 +3,7 @@
   "hito": 1,
   "validacion": 1,
   "estado": "vuelta-3",
-  "paso": "clasificar",
+  "paso": "aplicar",
   "vueltas": [
     {
       "estado": "vuelta-1",
@@ -206,9 +206,11 @@
           "big": null
         }
       ],
-      "cuentan": null,
-      "evento": null,
-      "aplicar": [],
+      "cuentan": 0,
+      "evento": "revisión sin bloqueantes que cuenten",
+      "aplicar": [
+        "V1-R-16"
+      ],
       "paro": false
     }
   ]
