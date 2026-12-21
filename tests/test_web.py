@@ -6,6 +6,8 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from menairos_demo_h2 import config
+
 INDEX = "<!doctype html><title>Mis lecturas</title><div id=root></div>"
 SCRIPT = "console.log('hola');\n"
 
@@ -151,3 +153,11 @@ def test_construir_la_web_con_el_servicio_en_marcha_se_nota_sin_reiniciar(
     carpeta.mkdir()
     (carpeta / "index.html").write_text(INDEX)
     assert cliente.get("/").text == INDEX
+
+
+def test_la_carpeta_por_defecto_es_la_que_deja_la_construccion_de_la_web() -> None:
+    # web/react-router.config.ts dice dónde deja `npm run build` la web estática.
+    raiz = config.project_root()
+    ajustes = (raiz / "web" / "react-router.config.ts").read_text()
+    assert 'buildDirectory: "dist"' in ajustes
+    assert config.default_web_dir() == raiz / "web" / "dist" / "client"
