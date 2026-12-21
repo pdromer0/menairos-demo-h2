@@ -1,14 +1,15 @@
 # Revisión del hito 1 — Mis lecturas de punta a punta
 
-> **Formato:** 2. **Validaciones:** 1. **En curso:** sí. **Actualizado:** 2026-12-21.
+> **Formato:** 2. **Validaciones:** 1. **En curso:** no. **Actualizado:** 2026-12-21.
 
 ## Resumen
 
 - V1: vuelta 1, vuelta 2, vuelta 3, vuelta final, revisión corta; sin paradas.
+- V1: pasada tras las respuestas de Pedro.
 - **Tiempo de Pedro:** 25 min (medido: cota superior)
 - **Vueltas:** 5
-- **Pasadas:** 0
-- **Hallazgos:** 25 (ya-cubierto 1, refuerza 2, contradiccion-interna 6, mejora 7, alcance-coste-autonomia 5, no-converge 4)
+- **Pasadas:** 1
+- **Hallazgos:** 28 (ya-cubierto 1, refuerza 2, contradiccion-interna 7, jurisprudencia 1, mejora 8, alcance-coste-autonomia 5, no-converge 4)
 - **Hallazgos que le llegaron a Pedro:** 6
 - **Revocado por Pedro:** 1 de 19 (5 %)
 
@@ -311,4 +312,30 @@ Ninguno.
 
 ## Sin resolver
 
-Ninguno.
+- **V1-R-26** · `docs/diseno.md` § API
+  **Clase:** mejora
+  **Bloqueante:** no
+  **Qué pasa:** El nuevo criterio de T-01 exige que dos altas idénticas creen libros con identificadores distintos e independientes. El contrato de `POST /api/libros` no recoge expresamente esa garantía.
+  **Cambio:** En docs/diseno.md, §API, en la celda «Devuelve» de `POST /api/libros`, escribiría detrás de «…sin los espacios del principio y del final» esta frase: «Cada alta válida crea un libro nuevo, con un `id` que no tiene ningún otro libro, aunque el título y el autor coincidan con los de otro». Así el contrato recoge lo que ya exige el tercer criterio de T-01. Hasta ahora el criterio lo decía sin que lo dijera el contrato. Es la única mejora aceptada en esta vuelta (1 de 5).
+  **Apoyo:** Regla de contenido 3: cuesta una frase y evita un fallo probable, que es rechazar o fusionar altas repetidas. También docs/diseno.md §API: «Contrato único… Los criterios de las tareas lo citan por su ruta, sin repetirlo con otras palabras», así que la garantía tiene que estar en el contrato y no solo en el criterio de T-01.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** sin-resolver
+- **V1-R-27** · `docs/specs/hito-1.tareas.yaml` § T-02
+  **Clase:** contradiccion-interna
+  **Bloqueante:** no
+  **Qué pasa:** El criterio modificado exige mostrar el mensaje debajo del recuento incluso en Con error, pero «Estados de la página» contempla que el recuento no esté visible y sitúa entonces el mensaje debajo del encabezado.
+  **Cambio:** En docs/specs/hito-1.tareas.yaml, T-02, tercer criterio, cambiaría «se ve su mensaje debajo del recuento, también si la página pasa a Vacía o Con error» por «se ve su mensaje debajo del recuento (si el recuento no está a la vista, en su sitio, debajo del encabezado), también si la página pasa a Vacía o Con error». El criterio queda igual que el párrafo que sigue a la tabla de hito-1.md, «Estados de la página». El usuario no nota ningún cambio: el mensaje sale en el mismo sitio. T-02 se queda con 7 criterios.
+  **Apoyo:** Decisión de Pedro V1-R-25 (docs/specs/hito-1.md, Decisiones de Pedro): «aplica la propuesta del solucionador (el mensaje de error siempre debajo del recuento)». Esa propuesta ya está escrita en docs/specs/hito-1.md §Estados de la página, con la ubicación alternativa debajo del encabezado. Esa es la versión coherente.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** sin-resolver
+- **V1-R-28** · `docs/specs/hito-1.tareas.yaml` § T-01
+  **Clase:** jurisprudencia
+  **Bloqueante:** no
+  **Qué pasa:** El último criterio admite cualquier resultado de la prueba, pero sigue exigiendo ejecutar una petición externa con una cabecera de autorización. Un agente sujeto a restricciones de red o de envío de credenciales puede detenerse antes de ejecutarla.
+  **Cambio:** No se cambia nada. Pedro ya decidió que la prueba se queda y que el PR anota lo que pasó de verdad, se deniegue o no. Si el entorno no deja lanzar la petición, eso es una denegación, y eso es lo que se anota. El criterio ya dice que la prueba «no tiene que funcionar ni denegarse» y que el código no depende de ella, así que un bloqueo del entorno no deja la tarea sin cumplir. El criterio no pide permisos adicionales, y añadir que no se pidan, o dejar de exigir el intento, cambiaría lo que Pedro eligió.
+  **Apoyo:** Decisiones de Pedro V1-R-01 b) «Dejarlo, pero que el PR anote lo que pasó, se deniegue o no», V1-R-12 b) y V1-R-17 b) «que el PR anote lo que pasó de verdad (se denegó o no)», en docs/specs/hito-1.md, Decisiones de Pedro. También el último criterio de T-01 en docs/specs/hito-1.tareas.yaml.
+  **Depende de:** ninguno
+  **Decidido por:** sin-decidir
+  **Estado:** sin-resolver
