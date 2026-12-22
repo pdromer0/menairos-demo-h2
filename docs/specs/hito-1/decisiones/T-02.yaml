@@ -1,0 +1,102 @@
+tarea: T-02
+decisiones:
+  - id: T-02-D1
+    decision: "En Con error la página no enseña ni el recuento ni las listas: al fallar la carga se descartan los datos, y «Reintentar» pasa a Cargando con «Cargando…», no con los datos de antes."
+    motivo: "La tabla dice «no hay listas» en Con error; «sigue mostrando los anteriores» solo tiene sentido si estaban a la vista justo antes, y en Con error no lo estaban."
+    alternativas:
+      - "Guardar los últimos datos buenos y volver a enseñarlos al pulsar «Reintentar»."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "Cambiarlo es una línea del reductor y su test; la especificación admite las dos lecturas."
+    decidido_por: agente
+  - id: T-02-D2
+    decision: "En Vacía (y en Cargando con datos vacíos de antes) se enseñan el recuento y «Aún no hay libros. Añade el primero», sin los encabezados «Pendientes» y «Leídos»."
+    motivo: "La celda dice «Muestra el recuento y …»; «Ninguno todavía» es de una lista con libros en la otra."
+    alternativas:
+      - "Enseñar también las dos listas vacías con «Ninguno todavía»."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "Es lo que dice la celda de la tabla, tal cual."
+    decidido_por: agente
+  - id: T-02-D3
+    decision: "El mensaje de un cambio no guardado se quita con la siguiente acción del lector que la página acepta («Reintentar», «Marcar como leído», «Devolver a pendiente»); una pulsación que se ignora no lo quita."
+    motivo: "V1-R-25 dice que sigue a la vista «hasta la siguiente acción del lector»; una pulsación ignorada no es una acción de la página."
+    alternativas:
+      - "Quitarlo con cualquier clic o tecla, o tras unos segundos."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "T-03 podrá quitarlo también con «Se añade un libro» sin tocar nada de lo de aquí."
+    decidido_por: agente
+  - id: T-02-D4
+    decision: "Los dos mensajes de un cambio no guardado son los fijos de la especificación («Ese libro ya no existe» solo con 404; cualquier otro código o fallo de red, «No se pudo guardar el cambio. Inténtalo de nuevo»); no se pinta el campo `error` de la API."
+    motivo: "La tabla fija el texto de cada caso; el `error` de la API es para quien la usa a mano."
+    alternativas:
+      - "Pintar el `error` de la API cuando llegue."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "No contradice el contrato: la tabla de la página es más concreta."
+    decidido_por: agente
+  - id: T-02-D5
+    decision: "Una respuesta de la API que no cumple el contrato (falta un campo, un leído sin fecha, un pendiente con fecha, un total que no es entero) cuenta como «falla la carga»."
+    motivo: "La web nunca debe enseñar nada que la API no haya devuelto de verdad, y un dato mal formado no se puede pintar con seguridad."
+    alternativas:
+      - "Fiarse de la forma de la respuesta sin comprobarla."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "Solo añade una comprobación sobre lo que ya se pide; con la API de T-01 no se nota."
+    decidido_por: agente
+  - id: T-02-D6
+    decision: "El `meta` de root.tsx pasa de «web» a «Mis lecturas»."
+    motivo: "En el SPA, el index.html que se sirve es el que sale del `meta` de la raíz; así tiene el título correcto antes de que cargue el script."
+    alternativas:
+      - "Dejar «web» en la raíz y poner el título solo en la ruta."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "El criterio pide que el título de la página principal sea «Mis lecturas»; la raíz solo sirve a esa página."
+    decidido_por: agente
+  - id: T-02-D7
+    decision: "Se borran web/src/saludo.ts y su test, que eran el andamio del hito 0 y ya no usa nadie."
+    motivo: "La página principal sustituye al «Hola, web»; dejarlos sería código muerto."
+    alternativas:
+      - "Dejarlos sin usar."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "Ninguna otra tarea de hito-1.tareas.yaml los cita."
+    decidido_por: agente
+  - id: T-02-D8
+    decision: "Los botones de las listas se desactivan con `aria-disabled` (no con `disabled`) y, cuando llegan los datos tras un cambio o un «Reintentar», el foco va al botón de ese libro (que puede estar ya en la otra lista) o, si ya no está, al encabezado. Tras «Reintentar», el foco pasa a «Cargando…» y de ahí a donde toque; no se le quita el foco a quien ya se movió a otro elemento."
+    motivo: "La revisión de la ronda 1 señaló que la primera versión (dejar que el foco pasara al documento) incumplía el criterio de diseno.md §Aspecto, «el foco se ve siempre». Con `aria-disabled` el botón pulsado conserva el foco mientras se guarda, sigue desactivado para las tecnologías de apoyo y no hace nada al pulsarlo, que es lo que pide la tabla."
+    alternativas:
+      - "Mantener `disabled` y mover el foco al encabezado de inmediato: el foco salta dos veces."
+      - "Dejar el foco en el documento (la versión anterior): incumple el criterio."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "Es la solución que el propio informe de revisión propone; no cambia la tabla de estados (los botones siguen sin hacer nada mientras se guarda) y se revierte cambiando un atributo."
+    decidido_por: agente
+  - id: T-02-D9
+    decision: "No se añade a vite.config.ts un proxy de /api para `npm run dev`: la página se prueba con `npm run build` y `uv run mis-lecturas`, como dice la validación a mano del hito."
+    motivo: "Está fuera de lo que pide T-02 y toca la configuración compartida de Vite y Vitest."
+    alternativas:
+      - "Añadir `server.proxy` hacia 127.0.0.1:8000."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "Se puede añadir después sin cambiar nada de lo entregado."
+    decidido_por: agente
+  - id: T-02-D10
+    decision: "Los ayudantes de test de `fetch` viven en web/src/fetch-falso.ts, con nombre sin `.test.` y con import de vitest; nada de la construcción los importa."
+    motivo: "Lo usan tres ficheros de test y T-03 los necesitará; tienen que estar junto al código, como pide AGENTS.md."
+    alternativas:
+      - "Una carpeta aparte, fuera de web/src."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "`npm run build` y `typecheck` pasan con él."
+    decidido_por: agente
+  - id: T-02-D11
+    decision: "Los títulos se quedan en seminegrita (`font-weight: 600`)."
+    motivo: "El criterio pide que `<b>hola</b>` se vea como texto, con sus caracteres y sin interpretarse como HTML; el peso de la fuente es de aspecto y se aplica igual a todos los títulos, no a lo que escribe quien añade el libro."
+    alternativas:
+      - "Peso normal en los títulos, para que no haya duda al leer «sin negrita» al pie de la letra."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "No contradice ningún criterio: el test comprueba que no se crea ningún elemento `b`. Si Pedro prefiere otro peso, es una línea de CSS."
+    decidido_por: agente

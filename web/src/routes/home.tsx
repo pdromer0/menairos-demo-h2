@@ -1,9 +1,9 @@
-import { saludo } from "../saludo";
+import { Lecturas } from "../lecturas";
+
+export function meta() {
+  return [{ title: "Mis lecturas" }];
+}
 
 export default function Home() {
-  return (
-    <main>
-      <h1>{saludo("web")}</h1>
-    </main>
-  );
+  return <Lecturas />;
 }
