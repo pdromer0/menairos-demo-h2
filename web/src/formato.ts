@@ -10,8 +10,10 @@ export function esFechaIso(valor: unknown): valor is string {
     return false;
   }
   const [anio, mes, dia] = [Number(partes[1]), Number(partes[2]), Number(partes[3])];
-  const fecha = new Date(Date.UTC(anio, mes - 1, dia));
-  // `Date.UTC` rolls 2026-02-31 over to March: a real date comes back unchanged.
+  // `setUTCFullYear` and not `Date.UTC`, which reads the years 0 to 99 as 1900 to 1999.
+  const fecha = new Date(0);
+  fecha.setUTCFullYear(anio, mes - 1, dia);
+  // A date that does not exist (2026-02-31) rolls over to March: a real one comes back unchanged.
   return (
     fecha.getUTCFullYear() === anio && fecha.getUTCMonth() === mes - 1 && fecha.getUTCDate() === dia
   );
