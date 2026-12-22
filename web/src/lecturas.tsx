@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import { AltaDeLibro } from "./alta";
-import { type Accion, cambiarLectura, type Libro, pedirDatos } from "./api";
+import { type Accion, type AlResumen, cambiarLectura, type Libro, pedirDatos } from "./api";
 import { type Estado, estadoInicial, hayLibros, puedeCambiar, reducir } from "./estado";
 import { fechaLegible, textoRecuento } from "./formato";
+import { reducirTitulo, tituloDe, tituloInicial } from "./titulo";
 
 /**
  * Runs the page's state machine (estado.ts) and does what its states ask for: asks for the data
@@ -10,6 +11,18 @@ import { fechaLegible, textoRecuento } from "./formato";
  */
 export function useLecturas() {
   const [estado, despachar] = useReducer(reducir, estadoInicial);
+  // The title follows the summary alone (titulo.ts), whatever the lists or the page do.
+  const [estadoTitulo, despacharTitulo] = useReducer(reducirTitulo, tituloInicial);
+
+  // The summary request in flight. It is cancelled only when a newer request takes over or the page
+  // goes away, not when the lists fail first: its answer still sets the title.
+  const resumenEnVuelo = useRef<AbortController | null>(null);
+  useEffect(
+    () => () => {
+      resumenEnVuelo.current?.abort();
+    },
+    [],
+  );
 
   // The effect keys are null while nothing is asked, so each one runs once per request.
   const solicitud = estado.fase === "cargando" ? estado.solicitud : null;
@@ -18,7 +31,18 @@ export function useLecturas() {
       return;
     }
     const control = new AbortController();
-    pedirDatos(control.signal).then(
+    const controlResumen = new AbortController();
+    resumenEnVuelo.current?.abort();
+    resumenEnVuelo.current = controlResumen;
+    despacharTitulo({ tipo: "pide", solicitud });
+    // Not guarded by `control.signal`: the title decides by the request number, not by the page.
+    const alResumen: AlResumen = (resumen) =>
+      despacharTitulo(
+        resumen === null
+          ? { tipo: "falla", solicitud }
+          : { tipo: "llega", solicitud, anio: resumen.anio },
+      );
+    pedirDatos(control.signal, alResumen, controlResumen.signal).then(
       (datos) => {
         if (!control.signal.aborted) {
           despachar({ tipo: "datos", solicitud, datos });
@@ -49,7 +73,7 @@ export function useLecturas() {
     };
   }, [cambio]);
 
-  return { estado, despachar } as const;
+  return { estado, despachar, titulo: tituloDe(estadoTitulo) } as const;
 }
 
 /** Where the keyboard focus goes when the data arrive after a reader's action. */
@@ -227,7 +251,12 @@ function Cuerpo({
 
 /** The main page (hito-1.md §Página principal), top to bottom: heading, count, message, lists. */
 export function Lecturas() {
-  const { estado, despachar } = useLecturas();
+  const { estado, despachar, titulo } = useLecturas();
+  // Also on the first render, so the title is «Mis lecturas» even if the page was not served
+  // with it (the static index.html already is).
+  useEffect(() => {
+    document.title = titulo;
+  }, [titulo]);
   const recordarFoco = useFoco(estado);
   const alAnadir = useCallback(() => despachar({ tipo: "libro-anadido" }), [despachar]);
   return (

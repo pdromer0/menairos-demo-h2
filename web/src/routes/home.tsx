@@ -1,10 +1,9 @@
 import { Lecturas } from "../lecturas";
+import { TITULO_BASE } from "../titulo";
 
 // Tab title until the year arrives (hito-1.md, «Título con el año»).
-const BASE_TITLE = "Mis lecturas";
-
 export function meta() {
-  return [{ title: BASE_TITLE }];
+  return [{ title: TITULO_BASE }];
 }
 
 export default function Home() {

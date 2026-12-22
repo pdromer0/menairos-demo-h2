@@ -33,7 +33,7 @@ test("se ve un pendiente, un leído y el recuento, y se marca el pendiente como 
   });
 
   await page.goto("/");
-  await expect(page).toHaveTitle("Mis lecturas");
+  await expect(page).toHaveTitle("Mis lecturas · 2026");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mis lecturas");
   await expect(page.getByText("Este año llevas 1 libro leído")).toBeVisible();
   const pendientes = page.getByRole("region", { name: "Pendientes" });
