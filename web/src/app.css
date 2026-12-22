@@ -1,0 +1,108 @@
+/* Light theme, white background and near-black text, with one accent colour (diseno.md §Aspecto).
+   Every colour is a variable of :root: tema.test.ts reads them and checks the contrast of each
+   pair that is used (text 4.5:1, focus ring and borders 3:1). */
+:root {
+  --fondo: #ffffff;
+  --texto: #1a1a1a;
+  --texto-suave: #595959;
+  --acento: #0b57d0;
+  --sobre-acento: #ffffff;
+  --error: #b3261e;
+  --borde: #767676;
+  --desactivado-fondo: #ebebeb;
+  --desactivado-texto: #595959;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.pagina {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+}
+
+h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.recuento {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+}
+
+.mensaje,
+.error {
+  margin: 0 0 1rem;
+  color: var(--error);
+  font-weight: 600;
+}
+
+.vacio {
+  color: var(--texto-suave);
+}
+
+.libros {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.libro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--borde);
+}
+
+.datos {
+  display: flex;
+  flex-direction: column;
+}
+
+.titulo {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.autor,
+.fecha {
+  color: var(--texto-suave);
+  overflow-wrap: anywhere;
+}
+
+button {
+  min-height: 2.5rem;
+  padding: 0.375rem 1rem;
+  border: 2px solid var(--acento);
+  border-radius: 0.375rem;
+  background: var(--acento);
+  color: var(--sobre-acento);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  border-color: var(--desactivado-fondo);
+  background: var(--desactivado-fondo);
+  color: var(--desactivado-texto);
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}

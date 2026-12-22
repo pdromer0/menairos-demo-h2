@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import "./app.css";
 
-// The default title; a route replaces it with its own `meta`.
+// The default title, also the one in the static index.html; a route replaces it with its own `meta`.
 export function meta() {
-  return [{ title: "web" }];
+  return [{ title: "Mis lecturas" }];
 }
 
 export function Layout({ children }: { children: ReactNode }) {

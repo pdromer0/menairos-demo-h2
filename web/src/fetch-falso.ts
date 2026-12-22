@@ -52,5 +52,13 @@ export function fetchPendiente() {
     de(metodo: string, ruta: string): Llamada[] {
       return llamadas.filter((llamada) => llamada.metodo === metodo && llamada.ruta === ruta);
     },
+    /** The `n`-th call (from 1) to `metodo ruta`; fails the test if it was not made. */
+    nesima(metodo: string, ruta: string, n: number): Llamada {
+      const llamada = llamadas.filter((l) => l.metodo === metodo && l.ruta === ruta)[n - 1];
+      if (llamada === undefined) {
+        throw new Error(`no hubo una llamada ${n} a ${metodo} ${ruta}`);
+      }
+      return llamada;
+    },
   };
 }
