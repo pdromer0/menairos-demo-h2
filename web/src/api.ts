@@ -79,22 +79,34 @@ async function pedirJson(ruta: string, signal: AbortSignal): Promise<unknown> {
   return respuesta.json();
 }
 
+/** Called as soon as the summary has answered: with it, or with null if it failed. */
+export type AlResumen = (resumen: Resumen | null) => void;
+
 /**
  * Asks for `GET /api/libros` and `GET /api/resumen`. Rejects if either fails or answers with
  * anything but the contract: what the page shows is only ever what the API returned.
+ * `alResumen` is told what the summary alone did (the page title follows it, not the lists).
  */
-export async function pedirDatos(signal: AbortSignal): Promise<Datos> {
-  const [libros, resumen] = await Promise.all([
-    pedirJson("/api/libros", signal),
-    pedirJson("/api/resumen", signal),
-  ]);
+export async function pedirDatos(signal: AbortSignal, alResumen?: AlResumen): Promise<Datos> {
+  const pedirResumen = async (): Promise<Resumen> => {
+    let resumen: Resumen;
+    try {
+      resumen = leerResumen(await pedirJson("/api/resumen", signal));
+    } catch (error) {
+      alResumen?.(null);
+      throw error;
+    }
+    alResumen?.(resumen);
+    return resumen;
+  };
+  const [libros, resumen] = await Promise.all([pedirJson("/api/libros", signal), pedirResumen()]);
   if (!esObjeto(libros)) {
     throw new Error("/api/libros no devolvió un objeto");
   }
   return {
     pendientes: leerLista(libros.pendientes, false),
     leidos: leerLista(libros.leidos, true),
-    resumen: leerResumen(resumen),
+    resumen,
   };
 }
 
