@@ -4,7 +4,7 @@
 
 Cambia `Versión: pendiente` por la versión que se publica (`X.Y.Z`): la etiqueta y la Release serán `vX.Y.Z`.
 
-Versión: pendiente
+Versión: 0.1.0
 
 ## Decisiones marcadas
 
@@ -23,7 +23,7 @@ Cambia cada `Veredicto: pendiente` por `aceptada`, `corregir` o `elevar-a-adr`.
 > **Alternativas:**
 > - Peso normal en los títulos, para que no haya duda al leer «sin negrita» al pie de la letra.
 
-Veredicto: pendiente
+Veredicto: aceptada
 
 ### T-03-D5
 
@@ -37,7 +37,7 @@ Veredicto: pendiente
 > - Quitar el mensaje al pulsar «Añadir», haya o no 201: la página no sabría de pulsaciones que no son libros.
 > - En Guardando guardar un «hay que recargar»: la recarga tras el cambio ya existe.
 
-Veredicto: pendiente
+Veredicto: aceptada
 
 ## Validación funcional
 
@@ -61,10 +61,10 @@ En el PR de cierre de Actions, marca cada ✅ por su id en tu «Request changes�
   Comprobación `V7`: pasa <!-- menairos:comprobacion id=V7 resultado=pasa -->
 - [x] ✅ Los tests de navegador de humo pasan — `npm run test:e2e`
   Comprobación `V8`: pasa <!-- menairos:comprobacion id=V8 resultado=pasa -->
-- [ ] 👁 Con un fichero de datos nuevo (`MIS_LECTURAS_DATOS`), tras `npm run build` y `uv run mis-lecturas`, Pedro abre `http://127.0.0.1:8000`: ve «Aún no hay libros», el recuento a 0 y el título «Mis lecturas · AAAA», con AAAA el año en curso de la máquina.
-- [ ] 👁 Añade dos libros, marca uno como leído y ve un pendiente, un leído con la fecha de hoy y el recuento a 1.
-- [ ] 👁 Para y vuelve a arrancar el servicio: los dos libros, el estado y la fecha siguen igual. Devuelve el leído a pendiente y el recuento baja a 0.
-- [ ] 👁 Repite un paso solo con el teclado: llega a todo, el foco se ve siempre y el texto se lee bien.
+- [x] 👁 Con un fichero de datos nuevo (`MIS_LECTURAS_DATOS`), tras `npm run build` y `uv run mis-lecturas`, Pedro abre `http://127.0.0.1:8000`: ve «Aún no hay libros», el recuento a 0 y el título «Mis lecturas · AAAA», con AAAA el año en curso de la máquina.
+- [x] 👁 Añade dos libros, marca uno como leído y ve un pendiente, un leído con la fecha de hoy y el recuento a 1.
+- [x] 👁 Para y vuelve a arrancar el servicio: los dos libros, el estado y la fecha siguen igual. Devuelve el leído a pendiente y el recuento baja a 0.
+- [x] 👁 Repite un paso solo con el teclado: llega a todo, el foco se ve siempre y el texto se lee bien.
 
 ## Capturas
 
@@ -178,4 +178,7 @@ Ninguno.
 
 Cambia «Ninguna.» por una lista, con un elemento `- …` por lección sobre Menairos: `menairos cierre --aprobar` abre un issue por cada una en el repo de Menairos.
 
-Ninguna.
+- /preparar-entorno (paso 3.3) pide instalar la App y poner los secretos antes de que exista el repo, y con un repo nuevo es imposible; el orden que funciona es entorno github, el 422 del ruleset, la App y los secretos, y repetir.
+- menairos entorno repo deja «navegadores» en manual para siempre: busca la marca DEPENDENCIES_VALIDATED, que esta versión de Playwright no escribe ni con install --force, mientras la orden que propone (install-deps --dry-run) dice que todo está instalado.
+- El informe de cierre da «Rondas 0» en todas las tareas aunque hubo sesiones de corrección en T-01, T-02 y T-04.
+- El informe de cierre no recoge las intervenciones de Pedro fuera de las 👁 (PR propios, cerrar y reabrir un PR, un commit vacío, lanzar el repaso a mano): salió «Desviaciones y pendientes: Ninguna» con tres.
