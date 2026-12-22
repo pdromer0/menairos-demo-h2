@@ -1,5 +1,6 @@
 .cache/
 .env
+datos/
 
 .venv/
 __pycache__/

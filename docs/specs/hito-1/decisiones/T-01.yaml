@@ -1,0 +1,85 @@
+tarea: T-01
+decisiones:
+  - id: T-01-D1
+    decision: "El límite de 200 caracteres se mide sobre el texto ya recortado, que es el que se guarda: 200 caracteres con espacios alrededor valen."
+    motivo: "El contrato dice que guarda sin los espacios del principio y del final y que falla si «pasa de 200 caracteres»; lo que se guarda es lo único que tiene sentido limitar."
+    alternativas:
+      - "Medir el texto tal como llega, con sus espacios."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "No contradice la especificación y cambiarlo es una línea de código y un test."
+    decidido_por: agente
+  - id: T-01-D2
+    decision: "Un id que no es un entero, o que no cabe en un entero de SQLite, responde 404 «No existe ese libro», no 422."
+    motivo: "Las rutas de marcar y devolver solo tienen 404 en el contrato: un id que no es de ningún libro es un libro que no existe."
+    alternativas:
+      - "Responder 422 con el error de validación de FastAPI."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "El contrato solo define el 404 para estas rutas; añadir un 422 sería añadir algo que no está."
+    decidido_por: agente
+  - id: T-01-D3
+    decision: "Todos los errores de la API, también los de ruta o método desconocidos (404 y 405), salen como {\"error\": texto} en español."
+    motivo: "El contrato fija ese cuerpo para los errores y la web los pinta tal cual; así no sale nunca el {\"detail\": …} de FastAPI."
+    alternativas:
+      - "Dejar el cuerpo por defecto de FastAPI en las rutas que el contrato no define."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "Es coherente con el contrato y no añade rutas ni códigos de estado a los que define."
+    decidido_por: agente
+  - id: T-01-D4
+    decision: "El momento de alta y el de marcado se guardan como texto UTC con microsegundos y el almacén los fuerza estrictamente crecientes."
+    motivo: "Con la misma fecha de lectura, sale primero el último marcado; si dos marcas cayeran en el mismo instante por un reloj grueso, el orden dependería del azar."
+    alternativas:
+      - "Guardar solo la hora del reloj."
+      - "Un contador entero en lugar de un momento."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "Es interno al almacén, sigue el «momento» de diseno.md §Datos y no cambia el contrato."
+    decidido_por: agente
+  - id: T-01-D5
+    decision: "create_app recibe la ruta de los datos, una función today() y la carpeta de la web; el fichero por defecto es datos/mis-lecturas.sqlite3 y datos/ entra en .gitignore."
+    motivo: "Los tests tienen que fijar «hoy» y no tocar nunca el fichero del lector; hace falta una carpeta del proyecto que git ignore."
+    alternativas:
+      - "Fichero por defecto dentro de .cache/, que es de Menairos."
+      - "Fichero por defecto en la carpeta de datos del usuario (~/.local/share)."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "La especificación pide una carpeta del proyecto ignorada por git sin dar su nombre."
+    decidido_por: agente
+  - id: T-01-D6
+    decision: "Cualquier ruta que no empiece por /api y no sea un fichero de la web devuelve index.html con 200, también las que parecen ficheros que faltan (/assets/viejo.js)."
+    motivo: "La especificación lo dice así («cualquier otra ruta que no empiece por /api»); un recargado de la web con la construcción antigua dará HTML donde esperaba un script."
+    alternativas:
+      - "Devolver 404 a las rutas con extensión de fichero que no existen."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "Es lo que dice hito-1.md §Servicio y API; la revisión propia lo señaló como mejora posible y se deja como está."
+    decidido_por: agente
+  - id: T-01-D7
+    decision: "MIS_LECTURAS_PUERTO vacío cuenta como sin definir (puerto 8000); un valor que no es un puerto entre 1 y 65535 detiene el arranque con un mensaje que nombra la variable."
+    motivo: "Un puerto inventado a escondidas sería peor que parar con un error claro."
+    alternativas:
+      - "Volver al 8000 también con un valor inválido."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "No afecta a lo que define el contrato y se cambia en config.py."
+    decidido_por: agente
+  - id: T-01-D8
+    decision: "Los mensajes de 422 nombran el campo con el nombre del contrato entre comillas angulares («titulo», «autor») y dicen qué escribir."
+    motivo: "El criterio pide que el mensaje nombre el campo; el nombre del JSON es lo que puede buscar la web o un test, y el texto va en español para el lector."
+    alternativas:
+      - "Solo el nombre en español con tilde (el título)."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "T-03 pinta el mensaje tal cual y funciona con cualquier texto."
+    decidido_por: agente
+  - id: T-01-D9
+    decision: "«Que no empiece por /api» se entiende por segmentos de la ruta: solo /api y /api/... son de la API; /apiario o /apis son rutas de la web y devuelven index.html."
+    motivo: "La web es de una sola página y sus rutas son suyas; tratar como API todo lo que empiece por esas tres letras daría un 404 en JSON a rutas que no son de la API."
+    alternativas:
+      - "Prefijo literal: todo lo que empiece por «/api», también /apiario, responde 404 de la API."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "La API del contrato vive bajo /api/ y no define rutas como /apiario; cambiarlo es una condición en app.py y un test."
+    decidido_por: agente
