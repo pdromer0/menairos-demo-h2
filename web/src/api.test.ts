@@ -1,5 +1,5 @@
-import { afterEach, expect, test, vi } from "vitest";
-import { cambiarLectura, pedirDatos } from "./api";
+import { afterEach, describe, expect, test, vi } from "vitest";
+import { cambiarLectura, crearLibro, pedirDatos } from "./api";
 import { json, libro } from "./fetch-falso";
 
 afterEach(() => {
@@ -114,4 +114,57 @@ test("un fallo de red al cambiar no rechaza: es «fallo»", async () => {
     }),
   );
   expect(await cambiarLectura(7, "pendiente")).toBe("fallo");
+});
+
+describe("crearLibro", () => {
+  test("envía POST /api/libros con el título y el autor tal como se escribieron", async () => {
+    const fetchFalso = vi.fn(async (_ruta: string, _opciones?: RequestInit) => json({}, 201));
+    vi.stubGlobal("fetch", fetchFalso);
+    expect(await crearLibro("  Dune ", "Frank Herbert")).toEqual({ tipo: "creado" });
+    const [ruta, opciones] = fetchFalso.mock.calls[0] ?? [];
+    expect(ruta).toBe("/api/libros");
+    expect(opciones?.method).toBe("POST");
+    expect(new Headers(opciones?.headers).get("Content-Type")).toBe("application/json");
+    expect(JSON.parse(String(opciones?.body))).toEqual({
+      titulo: "  Dune ",
+      autor: "Frank Herbert",
+    });
+  });
+
+  test("un 422 con su mensaje es «rechazado», con el texto de la API", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => json({ error: "El título no puede estar vacío" }, 422)),
+    );
+    expect(await crearLibro("x", "y")).toEqual({
+      tipo: "rechazado",
+      mensaje: "El título no puede estar vacío",
+    });
+  });
+
+  test.each([
+    ["un 422 sin cuerpo JSON", () => new Response("<html>", { status: 422 })],
+    ["un 422 sin `error`", () => json({ detalle: "x" }, 422)],
+    ["un 422 con `error` que no es texto", () => json({ error: 7 }, 422)],
+    ["un 422 con `error` vacío", () => json({ error: "  " }, 422)],
+    ["un 500", () => json({ error: "x" }, 500)],
+    ["un 200", () => json({}, 200)],
+    ["un 404", () => json({ error: "x" }, 404)],
+  ])("%s es «fallo»", async (_nombre, responder) => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => responder()),
+    );
+    expect(await crearLibro("x", "y")).toEqual({ tipo: "fallo" });
+  });
+
+  test("un fallo de red no rechaza: es «fallo»", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("Failed to fetch");
+      }),
+    );
+    expect(await crearLibro("x", "y")).toEqual({ tipo: "fallo" });
+  });
 });

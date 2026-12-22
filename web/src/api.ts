@@ -98,6 +98,37 @@ export async function pedirDatos(signal: AbortSignal): Promise<Datos> {
   };
 }
 
+/** How adding a book ended: created (201), refused with the API's own message (422), or failed. */
+export type ResultadoAlta =
+  { tipo: "creado" } | { tipo: "rechazado"; mensaje: string } | { tipo: "fallo" };
+
+/**
+ * `POST /api/libros` with what the reader typed, as it is: the API trims and validates it (the
+ * page's own check does not count). Never rejects. A 422 whose body has no text `error` is a plain
+ * failure, so the page never shows anything but what the API said.
+ */
+export async function crearLibro(titulo: string, autor: string): Promise<ResultadoAlta> {
+  try {
+    const respuesta = await fetch("/api/libros", {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ titulo, autor }),
+    });
+    if (respuesta.status === 201) {
+      return { tipo: "creado" };
+    }
+    if (respuesta.status === 422) {
+      const cuerpo: unknown = await respuesta.json();
+      if (esObjeto(cuerpo) && typeof cuerpo.error === "string" && cuerpo.error.trim() !== "") {
+        return { tipo: "rechazado", mensaje: cuerpo.error };
+      }
+    }
+    return { tipo: "fallo" };
+  } catch {
+    return { tipo: "fallo" };
+  }
+}
+
 /** `POST` («leido») or `DELETE` («pendiente») on `/api/libros/{id}/leido`. Never rejects. */
 export async function cambiarLectura(id: number, accion: Accion): Promise<ResultadoCambio> {
   try {
