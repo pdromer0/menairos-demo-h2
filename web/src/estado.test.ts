@@ -48,7 +48,7 @@ const ESTADOS: Record<Fase, Estado> = {
   },
 };
 
-// One event per column of that table, except «Se añade un libro», which is T-03's.
+// One event per column of that table.
 const EVENTOS: Record<string, Evento> = {
   "llegan los datos, con algún libro": { tipo: "datos", solicitud: SOLICITUD, datos: CON_LIBROS },
   "llegan los datos, sin ningún libro": { tipo: "datos", solicitud: SOLICITUD, datos: SIN_LIBROS },
@@ -62,6 +62,7 @@ const EVENTOS: Record<string, Evento> = {
   "el cambio se guarda (200)": { tipo: "cambio-resuelto", resultado: "guardado" },
   "el cambio no se guarda (404)": { tipo: "cambio-resuelto", resultado: "no-existe" },
   "el cambio no se guarda (otro fallo)": { tipo: "cambio-resuelto", resultado: "fallo" },
+  "se añade un libro": { tipo: "libro-anadido" },
 };
 
 /** What the table says: `null` is «Se ignora» (the very same state), otherwise the new state. */
@@ -77,6 +78,7 @@ const TABLA: Record<Fase, Record<string, Esperado>> = {
     "el cambio se guarda (200)": null,
     "el cambio no se guarda (404)": null,
     "el cambio no se guarda (otro fallo)": null,
+    "se añade un libro": { fase: "cargando", solicitud: SOLICITUD + 1, mensaje: null },
   },
   vacia: {
     "llegan los datos, con algún libro": null,
@@ -87,6 +89,7 @@ const TABLA: Record<Fase, Record<string, Esperado>> = {
     "el cambio se guarda (200)": null,
     "el cambio no se guarda (404)": null,
     "el cambio no se guarda (otro fallo)": null,
+    "se añade un libro": { fase: "cargando", solicitud: SOLICITUD + 1, mensaje: null },
   },
   "con-datos": {
     "llegan los datos, con algún libro": null,
@@ -100,6 +103,7 @@ const TABLA: Record<Fase, Record<string, Esperado>> = {
     "el cambio se guarda (200)": null,
     "el cambio no se guarda (404)": null,
     "el cambio no se guarda (otro fallo)": null,
+    "se añade un libro": { fase: "cargando", solicitud: SOLICITUD + 1, mensaje: null },
   },
   guardando: {
     "llegan los datos, con algún libro": null,
@@ -118,6 +122,8 @@ const TABLA: Record<Fase, Record<string, Esperado>> = {
       solicitud: SOLICITUD + 1,
       mensaje: "No se pudo guardar el cambio. Inténtalo de nuevo",
     },
+    // The data are asked for when the change is answered (the cell to its left), not now.
+    "se añade un libro": null,
   },
   "con-error": {
     "llegan los datos, con algún libro": null,
@@ -128,6 +134,7 @@ const TABLA: Record<Fase, Record<string, Esperado>> = {
     "el cambio se guarda (200)": null,
     "el cambio no se guarda (404)": null,
     "el cambio no se guarda (otro fallo)": null,
+    "se añade un libro": { fase: "cargando", solicitud: SOLICITUD + 1, mensaje: null },
   },
 };
 
@@ -148,7 +155,7 @@ describe.each(Object.keys(ESTADOS) as Fase[])("estado %s", (fase) => {
   });
 });
 
-test("la tabla cubre las cinco filas y las ocho columnas", () => {
+test("la tabla cubre las cinco filas y las nueve columnas", () => {
   expect(Object.keys(TABLA).sort()).toEqual(Object.keys(ESTADOS).sort());
   for (const fila of Object.values(TABLA)) {
     expect(Object.keys(fila).sort()).toEqual(Object.keys(EVENTOS).sort());
@@ -244,6 +251,48 @@ describe("el mensaje de un cambio que no se guardó", () => {
     const cargando: Estado = { ...ESTADOS.cargando, mensaje: MENSAJE_NO_EXISTE };
     expect(reducir(cargando, { tipo: "cambiar", id: 1, accion: "leido" })).toBe(cargando);
     expect(reducir(cargando, { tipo: "reintentar" })).toBe(cargando);
+  });
+});
+
+describe("se añade un libro", () => {
+  const anadido: Evento = { tipo: "libro-anadido" };
+
+  test("pide los datos otra vez y sigue enseñando los de antes", () => {
+    const cargando = reducir(ESTADOS["con-datos"], anadido);
+    expect(cargando.fase).toBe("cargando");
+    expect(cargando.datos).toBe(CON_LIBROS);
+  });
+
+  test("en Con error, «Cargando…»: no hay datos que enseñar", () => {
+    expect(reducir(ESTADOS["con-error"], anadido).datos).toBeNull();
+  });
+
+  test("en Cargando, la respuesta de la petición anterior ya no vale", () => {
+    const cargando = reducir(ESTADOS.cargando, anadido);
+    const vieja = reducir(cargando, { tipo: "datos", solicitud: SOLICITUD, datos: SIN_LIBROS });
+    expect(vieja).toBe(cargando);
+    const nueva = reducir(cargando, {
+      tipo: "datos",
+      solicitud: SOLICITUD + 1,
+      datos: CON_LIBROS,
+    });
+    expect(nueva.fase).toBe("con-datos");
+  });
+
+  test.each(["cargando", "vacia", "con-datos", "con-error"] as const)(
+    "en %s quita el mensaje de un cambio que no se guardó",
+    (fase) => {
+      const antes: Estado = { ...ESTADOS[fase], mensaje: MENSAJE_NO_EXISTE };
+      expect(reducir(antes, anadido).mensaje).toBeNull();
+    },
+  );
+
+  test("en Guardando no hace nada: el cambio, al resolverse, pide los datos con el libro ya guardado", () => {
+    const guardando = ESTADOS.guardando;
+    expect(reducir(guardando, anadido)).toBe(guardando);
+    const cargando = reducir(guardando, { tipo: "cambio-resuelto", resultado: "guardado" });
+    expect(cargando.fase).toBe("cargando");
+    expect(cargando.solicitud).toBe(SOLICITUD + 1);
   });
 });
 
