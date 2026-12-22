@@ -85,13 +85,19 @@ export type AlResumen = (resumen: Resumen | null) => void;
 /**
  * Asks for `GET /api/libros` and `GET /api/resumen`. Rejects if either fails or answers with
  * anything but the contract: what the page shows is only ever what the API returned.
- * `alResumen` is told what the summary alone did (the page title follows it, not the lists).
+ * `alResumen` is told what the summary alone did (the page title follows it, not the lists), and
+ * `signalResumen` (by default `signal`) is the one the summary request listens to: the page keeps
+ * the summary going when only the lists failed, because the title still wants its answer.
  */
-export async function pedirDatos(signal: AbortSignal, alResumen?: AlResumen): Promise<Datos> {
+export async function pedirDatos(
+  signal: AbortSignal,
+  alResumen?: AlResumen,
+  signalResumen: AbortSignal = signal,
+): Promise<Datos> {
   const pedirResumen = async (): Promise<Resumen> => {
     let resumen: Resumen;
     try {
-      resumen = leerResumen(await pedirJson("/api/resumen", signal));
+      resumen = leerResumen(await pedirJson("/api/resumen", signalResumen));
     } catch (error) {
       alResumen?.(null);
       throw error;

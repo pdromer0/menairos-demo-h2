@@ -14,6 +14,16 @@ export function useLecturas() {
   // The title follows the summary alone (titulo.ts), whatever the lists or the page do.
   const [estadoTitulo, despacharTitulo] = useReducer(reducirTitulo, tituloInicial);
 
+  // The summary request in flight. It is cancelled only when a newer request takes over or the page
+  // goes away, not when the lists fail first: its answer still sets the title.
+  const resumenEnVuelo = useRef<AbortController | null>(null);
+  useEffect(
+    () => () => {
+      resumenEnVuelo.current?.abort();
+    },
+    [],
+  );
+
   // The effect keys are null while nothing is asked, so each one runs once per request.
   const solicitud = estado.fase === "cargando" ? estado.solicitud : null;
   useEffect(() => {
@@ -21,6 +31,9 @@ export function useLecturas() {
       return;
     }
     const control = new AbortController();
+    const controlResumen = new AbortController();
+    resumenEnVuelo.current?.abort();
+    resumenEnVuelo.current = controlResumen;
     despacharTitulo({ tipo: "pide", solicitud });
     // Not guarded by `control.signal`: the title decides by the request number, not by the page.
     const alResumen: AlResumen = (resumen) =>
@@ -29,7 +42,7 @@ export function useLecturas() {
           ? { tipo: "falla", solicitud }
           : { tipo: "llega", solicitud, anio: resumen.anio },
       );
-    pedirDatos(control.signal, alResumen).then(
+    pedirDatos(control.signal, alResumen, controlResumen.signal).then(
       (datos) => {
         if (!control.signal.aborted) {
           despachar({ tipo: "datos", solicitud, datos });

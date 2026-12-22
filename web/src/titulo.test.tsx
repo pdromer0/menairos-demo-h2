@@ -177,6 +177,47 @@ describe("Con año", () => {
   });
 });
 
+describe("la petición del resumen y su cancelación", () => {
+  function cancelada(servidor: Servidor, ronda: number): boolean | undefined {
+    return servidor.nesima("GET", "/api/resumen", ronda).senal?.aborted;
+  }
+
+  test("si la lista falla antes, la petición del resumen sigue y su año llega al título", async () => {
+    const servidor = await abrir();
+    await libros(servidor, 1, json({ error: "x" }, 500));
+    await screen.findByText("No se pudieron cargar tus libros");
+    expect(cancelada(servidor, 1)).toBe(false);
+    await resumen(servidor, 1, json({ anio: 2025, total: 0 }));
+    expect(document.title).toBe(DE_2025);
+  });
+
+  test("al reintentar, la petición anterior del resumen se cancela", async () => {
+    const servidor = await abrir();
+    await libros(servidor, 1, json({ error: "x" }, 500));
+    fireEvent.click(await screen.findByRole("button", { name: "Reintentar" }));
+    await esperar(servidor, 2);
+    expect(cancelada(servidor, 1)).toBe(true);
+    expect(cancelada(servidor, 2)).toBe(false);
+  });
+
+  test("si otra petición releva a la primera, la del resumen de la primera se cancela", async () => {
+    const servidor = await abrir();
+    await anadir(servidor, 1);
+    await esperar(servidor, 2);
+    expect(cancelada(servidor, 1)).toBe(true);
+    expect(cancelada(servidor, 2)).toBe(false);
+  });
+
+  test("al cerrar la página, la petición del resumen se cancela", async () => {
+    const servidor = await abrir();
+    cleanup();
+    expect(cancelada(servidor, 1)).toBe(true);
+  });
+});
+
+// In a browser a request that another one took over is cancelled, which is the same as ignoring its
+// answer. The fake `fetch` answers anyway, as a response that had already arrived would: the title
+// has to ignore it by the request's number.
 describe("Con año × Llega la respuesta, con dos peticiones solapadas", () => {
   test("la primera responde después: el título muestra el año de la segunda", async () => {
     const servidor = await abrir();

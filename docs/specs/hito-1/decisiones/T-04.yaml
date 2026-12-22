@@ -12,9 +12,9 @@ decisiones:
     decidido_por: agente
   - id: T-04-D2
     decision: "«Se pide el resumen» es cada petición de datos de la página (cada `solicitud`); la respuesta de una solicitud anterior a la última se ignora por su número, sin mirar si la página abortó la petición. `pedirDatos` avisa al título con un callback (`alResumen`) en cuanto responde el resumen, con el resumen o con null si falló."
-    motivo: "La tabla pide que cuente solo la última petición del resumen, también cuando la página ya no espera la respuesta (por ejemplo, porque falló la lista). Atarlo a la señal de aborto de la página dejaría sin título la respuesta del resumen cuando la lista falla antes."
+    motivo: "La tabla pide que cuente solo la última petición del resumen, también cuando la página ya no espera la respuesta (por ejemplo, porque falló la lista). Por eso la petición del resumen tiene su propia señal de aborto: solo se cancela cuando otra petición la releva o se cierra la página, no cuando la lista falla antes; en un navegador, cancelar la relevada es lo mismo que ignorar su respuesta, y el número de solicitud cubre una respuesta que ya había llegado."
     alternativas:
-      - "Ignorar por `signal.aborted`, como los datos de la página: la respuesta tardía del resumen no cambiaría el título si la lista falló antes."
+      - "Usar la señal de la página (`signal.aborted`) también para el resumen: en un navegador, si la lista falla antes, la petición del resumen se cancelaría y el título no recibiría el año."
       - "Una segunda petición de `GET /api/resumen` aparte, solo para el título: duplica tráfico y desincroniza el recuento y el título."
     impacto: bajo
     reversibilidad: reversible
