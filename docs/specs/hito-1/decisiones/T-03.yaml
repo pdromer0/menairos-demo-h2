@@ -49,6 +49,7 @@ decisiones:
     reversibilidad: reversible
     por_que_no_escalo: "Es la lectura que T-02 dejó anotada para T-03 («Debe quitar el mensaje»), y se revierte en una línea del reductor."
     decidido_por: agente
+    revision: aceptada
   - id: T-03-D6
     decision: "Los mensajes de «qué falta» son «Escribe el título» y «Escribe el autor», junto a su campo (`aria-describedby`, `aria-invalid`, `role=alert`). El mensaje de la API o el fijo van debajo de los campos, encima de «Añadir». Los mensajes no se quitan al teclear, sino al volver a pulsar «Añadir»; no se mueve el foco al campo vacío."
     motivo: "La tabla pone los cambios de mensaje en «Se pulsa Añadir»; teclear no es una columna de ninguna tabla. El texto sigue el tono cercano y breve de diseno.md §Aspecto; el `role=alert` lo anuncia sin mover el foco."

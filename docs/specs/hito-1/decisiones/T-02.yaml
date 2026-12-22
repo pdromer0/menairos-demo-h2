@@ -100,3 +100,4 @@ decisiones:
     reversibilidad: reversible
     por_que_no_escalo: "No contradice ningún criterio: el test comprueba que no se crea ningún elemento `b`. Si Pedro prefiere otro peso, es una línea de CSS."
     decidido_por: agente
+    revision: aceptada
