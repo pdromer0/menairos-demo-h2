@@ -66,6 +66,13 @@ function botones(nombre: string) {
   return screen.queryAllByRole("button", { name: nombre }) as HTMLButtonElement[];
 }
 
+/** The buttons of the lists and of «Reintentar»: every button but the form's «Añadir» (alta.test.tsx). */
+function botonesDeListas() {
+  return screen
+    .queryAllByRole("button")
+    .filter((boton) => boton.textContent !== "Añadir") as HTMLButtonElement[];
+}
+
 /** The lists' buttons are off with `aria-disabled`, not `disabled`, so they keep the focus. */
 function apagado(boton: HTMLElement): boolean {
   return boton.getAttribute("aria-disabled") === "true";
@@ -83,7 +90,7 @@ describe("Cargando", () => {
     expect(screen.getByText("Cargando…")).toBeTruthy();
     expect(screen.queryByText(/Este año llevas/)).toBeNull();
     expect(screen.queryByRole("heading", { name: "Pendientes" })).toBeNull();
-    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    expect(botonesDeListas()).toHaveLength(0);
   });
 
   test("pide las dos rutas GET, una vez cada una", () => {
@@ -207,7 +214,7 @@ describe("Con datos", () => {
 
   test("todo lo que se pulsa es un botón de verdad, sin tabindex", async () => {
     await conDatos();
-    for (const boton of screen.getAllByRole("button") as HTMLButtonElement[]) {
+    for (const boton of botonesDeListas() as HTMLButtonElement[]) {
       expect(boton.tagName).toBe("BUTTON");
       expect(boton.hasAttribute("tabindex")).toBe(false);
       expect(apagado(boton)).toBe(false);
@@ -224,7 +231,7 @@ describe("Vacía", () => {
     expect(screen.getByText("Este año llevas 0 libros leídos")).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Pendientes" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Leídos" })).toBeNull();
-    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    expect(botonesDeListas()).toHaveLength(0);
   });
 });
 
@@ -290,7 +297,7 @@ describe("Marcar como leído y Devolver a pendiente", () => {
     const servidor = await conDatos(listas, 1);
     fireEvent.click(botones("Marcar como leído")[0] as HTMLButtonElement);
     await waitFor(() => expect(servidor.de("POST", "/api/libros/1/leido")).toHaveLength(1));
-    const todos = screen.getAllByRole("button") as HTMLButtonElement[];
+    const todos = botonesDeListas() as HTMLButtonElement[];
     expect(todos).toHaveLength(3);
     expect(todos.every(apagado)).toBe(true);
     expect(todos.some((boton) => boton.disabled)).toBe(false);
@@ -323,7 +330,7 @@ describe("Marcar como leído y Devolver a pendiente", () => {
     expect(servidor.de("GET", "/api/resumen")).toHaveLength(2);
     expect(screen.getByText("Dune")).toBeTruthy();
     expect(screen.getByText("Este año llevas 1 libro leído")).toBeTruthy();
-    expect(screen.getAllByRole("button").every(apagado)).toBe(true);
+    expect(botonesDeListas().every(apagado)).toBe(true);
     expect(screen.queryByText("Cargando…")).toBeNull();
   });
 
@@ -338,7 +345,7 @@ describe("Marcar como leído y Devolver a pendiente", () => {
     expect(
       within(screen.getByRole("region", { name: "Pendientes" })).getByText("Ninguno todavía"),
     ).toBeTruthy();
-    expect(screen.getAllByRole("button").some(apagado)).toBe(false);
+    expect(botonesDeListas().some(apagado)).toBe(false);
   });
 
   test("aunque el recuento no cambie, las listas nuevas se enseñan (leído de otro año)", async () => {

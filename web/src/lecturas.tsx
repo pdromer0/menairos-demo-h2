@@ -1,4 +1,5 @@
-import { useEffect, useReducer, useRef } from "react";
+import { useCallback, useEffect, useReducer, useRef } from "react";
+import { AltaDeLibro } from "./alta";
 import { type Accion, cambiarLectura, type Libro, pedirDatos } from "./api";
 import { type Estado, estadoInicial, hayLibros, puedeCambiar, reducir } from "./estado";
 import { fechaLegible, textoRecuento } from "./formato";
@@ -228,6 +229,7 @@ function Cuerpo({
 export function Lecturas() {
   const { estado, despachar } = useLecturas();
   const recordarFoco = useFoco(estado);
+  const alAnadir = useCallback(() => despachar({ tipo: "libro-anadido" }), [despachar]);
   return (
     <main className="pagina">
       <h1 tabIndex={-1} data-foco="titulo">
@@ -241,6 +243,7 @@ export function Lecturas() {
           {estado.mensaje}
         </p>
       )}
+      <AltaDeLibro alAnadir={alAnadir} />
       <Cuerpo
         estado={estado}
         alPulsar={(id, accion) => {

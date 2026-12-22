@@ -18,6 +18,8 @@ export interface Llamada {
   metodo: string;
   ruta: string;
   senal: AbortSignal | undefined;
+  /** The request body, if it had one. */
+  cuerpo: string | undefined;
   responder: (respuesta: Response | Error) => void;
 }
 
@@ -35,6 +37,7 @@ export function fetchPendiente() {
           metodo: opciones?.method ?? "GET",
           ruta: entrada,
           senal: opciones?.signal ?? undefined,
+          cuerpo: typeof opciones?.body === "string" ? opciones.body : undefined,
           responder: (respuesta) => {
             if (respuesta instanceof Error) {
               rechazar(respuesta);
