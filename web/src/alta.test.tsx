@@ -249,6 +249,20 @@ describe("Enviando", () => {
   });
 });
 
+describe("la página se cierra mientras se envía", () => {
+  test("el 201 que llega después no pide datos ni falla", async () => {
+    const servidor = await conDatos();
+    escribir("Solaris", "Stanisław Lem");
+    fireEvent.click(boton());
+    await waitFor(() => expect(altas(servidor)).toHaveLength(1));
+    cleanup();
+    await act(async () => {
+      servidor.nesima("POST", "/api/libros", 1).responder(json(NUEVO, 201));
+    });
+    expect(servidor.de("GET", "/api/libros")).toHaveLength(1);
+  });
+});
+
 describe("La API responde 201", () => {
   test("vacía los campos, pone el foco en «Título» y reactiva «Añadir»", async () => {
     const servidor = await conDatos();
