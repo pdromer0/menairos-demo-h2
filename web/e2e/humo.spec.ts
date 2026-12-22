@@ -56,3 +56,53 @@ test("se ve un pendiente, un leído y el recuento, y se marca el pendiente como 
   expect(peticiones).toEqual(["POST"]);
   await captura(page, "marcado");
 });
+
+test("se añade un libro solo con el teclado y aparece al final de los pendientes", async ({
+  page,
+}) => {
+  const SOLARIS = { id: 3, titulo: "Solaris", autor: "Stanisław Lem", fecha_lectura: null };
+  let anadido = false;
+  const altas: unknown[] = [];
+
+  await page.route("**/api/**", (ruta) =>
+    ruta.fulfill({ status: 500, json: { error: "sin plan" } }),
+  );
+  await page.route("**/api/libros", (ruta) => {
+    if (ruta.request().method() === "POST") {
+      altas.push(ruta.request().postDataJSON());
+      anadido = true;
+      return ruta.fulfill({ status: 201, json: SOLARIS });
+    }
+    return ruta.fulfill({
+      json: { pendientes: anadido ? [DUNE, SOLARIS] : [DUNE], leidos: [EMMA] },
+    });
+  });
+  // Adding a book does not change the count: the API says 1 before and after.
+  await page.route("**/api/resumen", (ruta) => ruta.fulfill({ json: { anio: 2026, total: 1 } }));
+
+  await page.goto("/");
+  const pendientes = page.getByRole("region", { name: "Pendientes" });
+  await expect(pendientes.getByText("Dune")).toBeVisible();
+
+  // With the keyboard only: the first Tab lands on «Título», the second on «Autor», Intro adds.
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Título")).toBeFocused();
+  await page.keyboard.type("Solaris");
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Autor")).toBeFocused();
+  await page.keyboard.type("Stanisław Lem");
+  await page.keyboard.press("Enter");
+
+  const filas = pendientes.getByRole("listitem");
+  await expect(filas).toHaveCount(2);
+  await expect(filas.last()).toContainText("Solaris");
+  await expect(filas.last()).toContainText("Stanisław Lem");
+  await expect(filas.first()).toContainText("Dune");
+  // The fields are empty and the focus is back on «Título», ready for the next book.
+  await expect(page.getByLabel("Título")).toBeFocused();
+  await expect(page.getByLabel("Título")).toHaveValue("");
+  await expect(page.getByLabel("Autor")).toHaveValue("");
+  await expect(page.getByText("Este año llevas 1 libro leído")).toBeVisible();
+  expect(altas).toEqual([{ titulo: "Solaris", autor: "Stanisław Lem" }]);
+  await captura(page, "anadido");
+});

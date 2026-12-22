@@ -31,7 +31,8 @@ export type Evento =
   | { tipo: "fallo-carga"; solicitud: number }
   | { tipo: "reintentar" }
   | { tipo: "cambiar"; id: number; accion: Accion }
-  | { tipo: "cambio-resuelto"; resultado: ResultadoCambio };
+  | { tipo: "cambio-resuelto"; resultado: ResultadoCambio }
+  | { tipo: "libro-anadido" };
 
 export const estadoInicial: Estado = {
   fase: "cargando",
@@ -102,5 +103,13 @@ export function reducir(estado: Estado, evento: Evento): Estado {
       return pedirOtraVez(estado, {
         mensaje: evento.resultado === "no-existe" ? MENSAJE_NO_EXISTE : MENSAJE_NO_GUARDADO,
       });
+
+    case "libro-anadido":
+      // While saving, the change's own answer asks for the data, and by then the new book is saved.
+      if (estado.fase === "guardando") {
+        return estado;
+      }
+      // Adding a book is an action of the reader: the message of a change not saved goes.
+      return pedirOtraVez(estado, { mensaje: null });
   }
 }
