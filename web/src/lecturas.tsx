@@ -73,7 +73,7 @@ export function useLecturas() {
     };
   }, [cambio]);
 
-  return { estado, despachar, titulo: tituloDe(estadoTitulo) };
+  return { estado, despachar, titulo: tituloDe(estadoTitulo) } as const;
 }
 
 /** Where the keyboard focus goes when the data arrive after a reader's action. */
