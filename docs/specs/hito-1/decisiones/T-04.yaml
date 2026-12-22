@@ -1,0 +1,51 @@
+tarea: T-04
+decisiones:
+  - id: T-04-D1
+    decision: "El título tiene su propia máquina de estados pura (`web/src/titulo.ts`: Sin año y Con año), aparte de la de la página, y solo depende de `GET /api/resumen`: se pone con el `anio` de la última respuesta del resumen aunque `GET /api/libros` falle o tarde."
+    motivo: "Los criterios y la tabla «Estados del título» hablan del resumen («Cuando GET /api/resumen responde…», «la última vez que se pidió el resumen»), no de que lleguen las dos rutas. Un reductor aparte permite comprobar sus seis celdas sin pasar por la página."
+    alternativas:
+      - "Sacar el año de `estado.datos.resumen.anio` de la página: el título se perdería en Con error (la página tira los datos) y solo cambiaría cuando llegan las dos rutas, lo que contradice «conserva el último año recibido»."
+      - "Poner el año solo cuando la página pasa a Con datos o Vacía: igual de ligado a las listas."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "La especificación lo dice por el resumen; es una elección de estructura que se cambia en un sitio (`useLecturas`) y no toca la API."
+    decidido_por: agente
+  - id: T-04-D2
+    decision: "«Se pide el resumen» es cada petición de datos de la página (cada `solicitud`); la respuesta de una solicitud anterior a la última se ignora por su número, sin mirar si la página abortó la petición. `pedirDatos` avisa al título con un callback (`alResumen`) en cuanto responde el resumen, con el resumen o con null si falló."
+    motivo: "La tabla pide que cuente solo la última petición del resumen, también cuando la página ya no espera la respuesta (por ejemplo, porque falló la lista). Atarlo a la señal de aborto de la página dejaría sin título la respuesta del resumen cuando la lista falla antes."
+    alternativas:
+      - "Ignorar por `signal.aborted`, como los datos de la página: la respuesta tardía del resumen no cambiaría el título si la lista falló antes."
+      - "Una segunda petición de `GET /api/resumen` aparte, solo para el título: duplica tráfico y desincroniza el recuento y el título."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "No cambia la API ni lo que muestra la página; el cambio en `pedirDatos` es un parámetro opcional."
+    decidido_por: agente
+  - id: T-04-D3
+    decision: "El `<title>` se cambia con `document.title` en un efecto de `Lecturas`, que también se ejecuta al montar (pone «Mis lecturas»). `meta()` de la ruta y de la raíz no cambian: siguen dando el título estático del `index.html`."
+    motivo: "El SPA se construye sin servidor: el título con el año solo puede salir del navegador, de lo que responda la API. El efecto inicial deja «Mis lecturas» aunque la página no se haya servido con él, y en jsdom el título parte vacío."
+    alternativas:
+      - "Un `<title>` dentro del componente (React 19 lo sube al `<head>`): quedaría con el que ya pone `<Meta />`, dos títulos en el documento."
+      - "Una `clientLoader` que espere el resumen para el `meta`: la página no se enseñaría hasta que respondiera, y el título no seguiría las recargas."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "T-02 ya dejó el título estático; esto lo sobrescribe sin cambiar `package.json` ni la configuración de React Router."
+    decidido_por: agente
+  - id: T-04-D4
+    decision: "El título solo usa el `anio` si el resumen cumple el contrato de `leerResumen` (entero seguro y `total` entero no negativo); una respuesta con otra forma cuenta como «Falla la petición». No se exige que el año tenga cuatro cifras."
+    motivo: "Lo que la página enseña es lo que la API devolvió y cumple su contrato; el recuento ya trataba así un resumen mal formado. El formato AAAA lo garantiza la API (diseno.md §API) y la web no duplica esa regla."
+    alternativas:
+      - "Aceptar cualquier `anio` numérico sin mirar `total`: un resumen roto tendría título con año y la página, error."
+      - "Rechazar años fuera de 1000–9999: duplica una regla de la API."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "Es el mismo criterio de validación que T-02 ya aplicaba al resumen."
+    decidido_por: agente
+  - id: T-04-D5
+    decision: "El test de navegador `humo.spec.ts` espera ahora «Mis lecturas · 2026» (el año de su respuesta simulada) en vez de «Mis lecturas»."
+    motivo: "Con T-04 el título cambia en cuanto responde el resumen, y `toHaveTitle` reintenta hasta el final: la comprobación anterior pasaría solo en el instante previo a la respuesta, o fallaría."
+    alternativas:
+      - "Quitar la comprobación del título del test de navegador: el título estático lo sigue cubriendo `home.test.tsx` (`meta()`) y el cierre no lo vería de punta a punta."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "Ajusta un test de T-02 a lo que T-04 cambia, sin añadir flujos de navegador."
+    decidido_por: agente
