@@ -1,0 +1,79 @@
+tarea: T-03
+decisiones:
+  - id: T-03-D1
+    decision: "El formulario tiene su propia máquina de estados pura (`web/src/formulario.ts`: Listo, Enviando, Con error), aparte de la de la página, y se enseña en todos los estados de la página, entre el mensaje del cambio y el cuerpo (listas, «Cargando…» o el error de carga)."
+    motivo: "La tabla «Estados del formulario» es independiente de la de la página, y la columna «Se añade un libro» existe en las cinco filas de ésta, así que el alta tiene que poder hacerse en cualquiera, también sin datos."
+    alternativas:
+      - "Meter el formulario en el reductor de la página: mezcla dos tablas y hace crecer cada una por el producto de la otra."
+      - "Enseñar el formulario solo con datos o sin libros: la página en Con error o Cargando no admitiría altas."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "Es una elección de estructura del código; la especificación se cumple igual con cualquiera de las dos."
+    decidido_por: agente
+  - id: T-03-D2
+    decision: "«Añadir» se desactiva con `aria-disabled` (no con `disabled`) y el reductor ignora el envío en Enviando; los campos pasan a `readOnly` (no `disabled`) mientras se envía."
+    motivo: "Mismo criterio que T-02-D8: con `disabled` el botón pulsado pierde el foco y diseno.md §Aspecto pide que el foco se vea siempre. `readOnly` evita que lo que se escriba mientras se envía se pierda con el 201, que vacía los campos."
+    alternativas:
+      - "`disabled` en el botón y en los campos: el foco salta al documento."
+      - "Dejar los campos editables en Enviando: lo escrito durante el envío se borraría sin avisar."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "Se cambia con un atributo, y la tabla sigue cumpliéndose celda a celda (el envío en Enviando se ignora)."
+    decidido_por: agente
+  - id: T-03-D3
+    decision: "Lo que se envía a `POST /api/libros` es lo escrito, sin recortar; «vacío» en la web es `trim() === ''`. La API recorta, valida y manda."
+    motivo: "diseno.md §API: «la validación de la web no cuenta». La web solo evita enviar lo que está claramente vacío; cualquier otra diferencia con la API (por ejemplo, espacios raros que JS recorta y Python no) acaba en un 422 con su mensaje."
+    alternativas:
+      - "Recortar en la web antes de enviar: duplicaría una regla que es de la API."
+      - "Añadir `maxLength` a los campos: duplicaría el límite de 200 caracteres."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "No contradice la especificación y no cambia el contrato de la API."
+    decidido_por: agente
+  - id: T-03-D4
+    decision: "Un 422 cuyo cuerpo no trae un `error` de texto no vacío (o no es JSON) se trata como cualquier otro fallo: «No se pudo añadir el libro. Inténtalo de nuevo»."
+    motivo: "El criterio dice que con un 422 se ve el mensaje de la API; si no hay mensaje que ver, no se inventa ninguno, y el mensaje fijo es el que la tabla da para «otro fallo»."
+    alternativas:
+      - "Un mensaje propio para un 422 sin cuerpo: añadiría un texto que la especificación no tiene."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "Es un caso que el contrato (diseno.md §API) no admite: la API siempre manda `error`."
+    decidido_por: agente
+  - id: T-03-D5
+    decision: "«Se añade un libro» (el 201) quita el mensaje de un cambio no guardado en Cargando, Vacía, Con datos y Con error; un alta que falla (422 u otro fallo) no lo quita. En Guardando se ignora: el cambio, al resolverse, ya pide los datos, y para entonces el libro está guardado."
+    motivo: "T-02-D3: el mensaje sigue «hasta la siguiente acción del lector». Un libro añadido es esa acción; un alta que falla no cambia nada de lo que la página enseña. La celda de Guardando de la especificación dice «pide los datos cuando se resuelva el cambio; sigue en Guardando», que es lo que el reductor ya hace."
+    alternativas:
+      - "Quitar el mensaje al pulsar «Añadir», haya o no 201: la página no sabría de pulsaciones que no son libros."
+      - "En Guardando guardar un «hay que recargar»: la recarga tras el cambio ya existe."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "Es la lectura que T-02 dejó anotada para T-03 («Debe quitar el mensaje»), y se revierte en una línea del reductor."
+    decidido_por: agente
+  - id: T-03-D6
+    decision: "Los mensajes de «qué falta» son «Escribe el título» y «Escribe el autor», junto a su campo (`aria-describedby`, `aria-invalid`, `role=alert`). El mensaje de la API o el fijo van debajo de los campos, encima de «Añadir». Los mensajes no se quitan al teclear, sino al volver a pulsar «Añadir»; no se mueve el foco al campo vacío."
+    motivo: "La tabla pone los cambios de mensaje en «Se pulsa Añadir»; teclear no es una columna de ninguna tabla. El texto sigue el tono cercano y breve de diseno.md §Aspecto; el `role=alert` lo anuncia sin mover el foco."
+    alternativas:
+      - "Quitar el mensaje de cada campo al escribir en él: añade un evento que las tablas no tienen."
+      - "Mover el foco al primer campo vacío: más cómodo, pero fuera de lo que piden las celdas."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "El texto exacto no lo fija la especificación («dice qué falta»), y cualquier otro se cambia sin tocar la lógica."
+    decidido_por: agente
+  - id: T-03-D7
+    decision: "El componente y su hook viven en `web/src/alta.tsx` (`AltaDeLibro`), no en `formulario.tsx`; el envío sale de un efecto con guarda por referencia (una vez por objeto `envio`)."
+    motivo: "`formulario.ts` y `formulario.tsx` se resolverían como el mismo módulo al importar `./formulario`. La guarda impide un segundo `POST` si el efecto se repite mientras se envía (una dependencia nueva, por ejemplo), que crearía un libro duplicado, algo que la API permite."
+    alternativas:
+      - "Enviar desde el manejador del evento y no desde un efecto: el reductor dejaría de ser la única fuente de lo que está en vuelo."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "Es un detalle interno, con su test («si el efecto se repite…, no se vuelve a enviar»)."
+    decidido_por: agente
+  - id: T-03-D8
+    decision: "En los tests sin navegador, «Intro en un campo equivale a pulsar «Añadir»» se comprueba con que «Añadir» es un `submit` del mismo formulario que los campos y con `fireEvent.submit`; la tecla real la pulsa el test de navegador. No se añade `@testing-library/user-event`."
+    motivo: "jsdom no convierte Intro en un envío y AGENTS.md prohíbe añadir dependencias en una sesión automática."
+    alternativas:
+      - "Añadir `@testing-library/user-event`: pide permiso a Pedro."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "El navegador de humo cubre la tecla de verdad, que es la parte que jsdom no puede."
+    decidido_por: agente
