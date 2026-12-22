@@ -95,7 +95,8 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
+button:disabled,
+button[aria-disabled="true"] {
   border-color: var(--desactivado-fondo);
   background: var(--desactivado-fondo);
   color: var(--desactivado-texto);

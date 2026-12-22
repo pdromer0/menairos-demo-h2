@@ -51,6 +51,8 @@ test("se ve un pendiente, un leído y el recuento, y se marca el pendiente como 
   await expect(leidos.getByText("Dune")).toBeVisible();
   await expect(leidos.getByText("22/12/2026")).toBeVisible();
   await expect(pendientes.getByText("Ninguno todavía")).toBeVisible();
+  // The focus is not lost: it is on the moved book's button, so the keyboard goes on from there.
+  await expect(leidos.locator('button[data-libro="1"]')).toBeFocused();
   expect(peticiones).toEqual(["POST"]);
   await captura(page, "marcado");
 });

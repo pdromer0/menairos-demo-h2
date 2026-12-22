@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from "react";
+import { useEffect, useReducer, useRef } from "react";
 import { type Accion, cambiarLectura, type Libro, pedirDatos } from "./api";
 import { type Estado, estadoInicial, hayLibros, puedeCambiar, reducir } from "./estado";
 import { fechaLegible, textoRecuento } from "./formato";
@@ -51,6 +51,56 @@ export function useLecturas() {
   return { estado, despachar };
 }
 
+/** Where the keyboard focus goes when the data arrive after a reader's action. */
+type Destino = { tipo: "libro"; id: number } | { tipo: "reintentar" };
+
+function enfocar(selector: string): boolean {
+  const elemento = document.querySelector<HTMLElement>(selector);
+  elemento?.focus();
+  return elemento !== null;
+}
+
+/**
+ * Keeps the focus on screen (diseno.md §Aspecto). The pressed button is `aria-disabled`, not
+ * `disabled`, so it keeps the focus while the change is saved; when the data arrive its row may
+ * be a new node in the other list (or gone), so the focus goes to that book's button, or to the
+ * heading. Returns the function that says where the focus has to go. It never takes the focus
+ * from a reader who has moved to another element meanwhile.
+ */
+function useFoco(estado: Estado): (destino: Destino) => void {
+  const pendiente = useRef<Destino | null>(null);
+  useEffect(() => {
+    const destino = pendiente.current;
+    if (destino === null || estado.fase === "guardando") {
+      return;
+    }
+    if (estado.fase === "cargando") {
+      // «Reintentar» is gone while loading: the loading text holds the focus until the answer.
+      if (destino.tipo === "reintentar") {
+        enfocar('[data-foco="cargando"]');
+      }
+      return;
+    }
+    pendiente.current = null;
+    const activo = document.activeElement;
+    const sinFoco =
+      activo === null ||
+      activo === document.body ||
+      activo.matches('[aria-disabled="true"], [data-foco="cargando"]');
+    if (!sinFoco) {
+      return;
+    }
+    const selector =
+      destino.tipo === "libro" ? `button[data-libro="${destino.id}"]` : '[data-foco="reintentar"]';
+    if (!enfocar(selector)) {
+      enfocar('[data-foco="titulo"]');
+    }
+  }, [estado]);
+  return (destino) => {
+    pendiente.current = destino;
+  };
+}
+
 interface FilaProps {
   libro: Libro;
   boton: string;
@@ -78,8 +128,14 @@ function Fila({ libro, boton, accion, desactivado, alPulsar }: FilaProps) {
       <button
         type="button"
         aria-describedby={idTitulo}
-        disabled={desactivado}
-        onClick={() => alPulsar(libro.id, accion)}
+        aria-disabled={desactivado}
+        data-libro={libro.id}
+        onClick={() => {
+          // Not `disabled`, so the button keeps the focus: a click while it is off does nothing.
+          if (!desactivado) {
+            alPulsar(libro.id, accion);
+          }
+        }}
       >
         {boton}
       </button>
@@ -128,7 +184,7 @@ function Cuerpo({
         <p className="error" role="alert">
           No se pudieron cargar tus libros
         </p>
-        <button type="button" onClick={alReintentar}>
+        <button type="button" data-foco="reintentar" onClick={alReintentar}>
           Reintentar
         </button>
       </div>
@@ -136,7 +192,11 @@ function Cuerpo({
   }
   const { datos } = estado;
   if (datos === null) {
-    return <p role="status">Cargando…</p>;
+    return (
+      <p role="status" tabIndex={-1} data-foco="cargando">
+        Cargando…
+      </p>
+    );
   }
   if (!hayLibros(datos)) {
     return <p className="vacio">Aún no hay libros. Añade el primero</p>;
@@ -167,9 +227,12 @@ function Cuerpo({
 /** The main page (hito-1.md §Página principal), top to bottom: heading, count, message, lists. */
 export function Lecturas() {
   const { estado, despachar } = useLecturas();
+  const recordarFoco = useFoco(estado);
   return (
     <main className="pagina">
-      <h1>Mis lecturas</h1>
+      <h1 tabIndex={-1} data-foco="titulo">
+        Mis lecturas
+      </h1>
       {estado.datos !== null && (
         <p className="recuento">{textoRecuento(estado.datos.resumen.total)}</p>
       )}
@@ -180,8 +243,14 @@ export function Lecturas() {
       )}
       <Cuerpo
         estado={estado}
-        alPulsar={(id, accion) => despachar({ tipo: "cambiar", id, accion })}
-        alReintentar={() => despachar({ tipo: "reintentar" })}
+        alPulsar={(id, accion) => {
+          recordarFoco({ tipo: "libro", id });
+          despachar({ tipo: "cambiar", id, accion });
+        }}
+        alReintentar={() => {
+          recordarFoco({ tipo: "reintentar" });
+          despachar({ tipo: "reintentar" });
+        }}
       />
     </main>
   );

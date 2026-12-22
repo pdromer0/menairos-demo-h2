@@ -66,6 +66,11 @@ function botones(nombre: string) {
   return screen.queryAllByRole("button", { name: nombre }) as HTMLButtonElement[];
 }
 
+/** The lists' buttons are off with `aria-disabled`, not `disabled`, so they keep the focus. */
+function apagado(boton: HTMLElement): boolean {
+  return boton.getAttribute("aria-disabled") === "true";
+}
+
 function antes(a: Element, b: Element): boolean {
   return Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 }
@@ -205,7 +210,7 @@ describe("Con datos", () => {
     for (const boton of screen.getAllByRole("button") as HTMLButtonElement[]) {
       expect(boton.tagName).toBe("BUTTON");
       expect(boton.hasAttribute("tabindex")).toBe(false);
-      expect(boton.disabled).toBe(false);
+      expect(apagado(boton)).toBe(false);
     }
   });
 });
@@ -287,7 +292,8 @@ describe("Marcar como leído y Devolver a pendiente", () => {
     await waitFor(() => expect(servidor.de("POST", "/api/libros/1/leido")).toHaveLength(1));
     const todos = screen.getAllByRole("button") as HTMLButtonElement[];
     expect(todos).toHaveLength(3);
-    expect(todos.every((boton) => boton.disabled)).toBe(true);
+    expect(todos.every(apagado)).toBe(true);
+    expect(todos.some((boton) => boton.disabled)).toBe(false);
     // The lists are still on screen, and nothing else has been asked yet.
     expect(screen.getByText("Dune")).toBeTruthy();
     expect(servidor.de("GET", "/api/libros")).toHaveLength(1);
@@ -317,9 +323,7 @@ describe("Marcar como leído y Devolver a pendiente", () => {
     expect(servidor.de("GET", "/api/resumen")).toHaveLength(2);
     expect(screen.getByText("Dune")).toBeTruthy();
     expect(screen.getByText("Este año llevas 1 libro leído")).toBeTruthy();
-    expect((screen.getAllByRole("button") as HTMLButtonElement[]).every((b) => b.disabled)).toBe(
-      true,
-    );
+    expect(screen.getAllByRole("button").every(apagado)).toBe(true);
     expect(screen.queryByText("Cargando…")).toBeNull();
   });
 
@@ -334,9 +338,7 @@ describe("Marcar como leído y Devolver a pendiente", () => {
     expect(
       within(screen.getByRole("region", { name: "Pendientes" })).getByText("Ninguno todavía"),
     ).toBeTruthy();
-    expect((screen.getAllByRole("button") as HTMLButtonElement[]).every((b) => !b.disabled)).toBe(
-      true,
-    );
+    expect(screen.getAllByRole("button").some(apagado)).toBe(false);
   });
 
   test("aunque el recuento no cambie, las listas nuevas se enseñan (leído de otro año)", async () => {
@@ -405,7 +407,9 @@ describe("el cambio no se guarda", () => {
     fireEvent.click(botones("Marcar como leído")[0] as HTMLButtonElement);
     await responderCambio(servidor, "POST", 1, json({ error: "x" }, 404));
     await responderCarga(servidor, 2, { pendientes: [], leidos: [EMMA] }, 1);
-    await waitFor(() => expect(botones("Devolver a pendiente")[0]?.disabled).toBe(false));
+    await waitFor(() =>
+      expect(apagado(botones("Devolver a pendiente")[0] as HTMLElement)).toBe(false),
+    );
     expect(screen.getByText("Ese libro ya no existe")).toBeTruthy();
   });
 
@@ -444,9 +448,89 @@ describe("el cambio no se guarda", () => {
     fireEvent.click(botones("Marcar como leído")[0] as HTMLButtonElement);
     await responderCambio(servidor, "POST", 1, json({ error: "x" }, 404));
     await responderCarga(servidor, 2, LISTAS, 1);
-    await waitFor(() => expect(botones("Devolver a pendiente")[0]?.disabled).toBe(false));
+    await waitFor(() =>
+      expect(apagado(botones("Devolver a pendiente")[0] as HTMLElement)).toBe(false),
+    );
     expect(screen.getByText("Ese libro ya no existe")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Devolver a pendiente" }));
     await waitFor(() => expect(screen.queryByText("Ese libro ya no existe")).toBeNull());
+  });
+});
+
+describe("el foco se ve siempre", () => {
+  test("el botón pulsado conserva el foco mientras se guarda y se pide de nuevo", async () => {
+    const servidor = await conDatos();
+    const marcar = botones("Marcar como leído")[0] as HTMLButtonElement;
+    marcar.focus();
+    fireEvent.click(marcar);
+    await responderCambio(servidor, "POST", 1, json({}));
+    await waitFor(() => expect(servidor.de("GET", "/api/libros")).toHaveLength(2));
+    expect(document.activeElement).toBe(marcar);
+  });
+
+  test("al llegar los datos, el foco va al botón del libro, que ya está en la otra lista", async () => {
+    const servidor = await conDatos();
+    const marcar = botones("Marcar como leído")[0] as HTMLButtonElement;
+    marcar.focus();
+    fireEvent.click(marcar);
+    await responderCambio(servidor, "POST", 1, json({}));
+    const hoy = libro(1, "Dune", "Frank Herbert", "2026-12-22");
+    await responderCarga(servidor, 2, { pendientes: [], leidos: [hoy, EMMA] }, 2);
+    const devolver = await screen.findAllByRole("button", { name: "Devolver a pendiente" });
+    await waitFor(() => expect(document.activeElement).toBe(devolver[0]));
+    expect(devolver[0]?.getAttribute("data-libro")).toBe("1");
+    expect(apagado(devolver[0] as HTMLElement)).toBe(false);
+  });
+
+  test("si el libro ya no está, el foco va al encabezado", async () => {
+    const servidor = await conDatos();
+    const marcar = botones("Marcar como leído")[0] as HTMLButtonElement;
+    marcar.focus();
+    fireEvent.click(marcar);
+    await responderCambio(servidor, "POST", 1, json({ error: "x" }, 404));
+    await responderCarga(servidor, 2, { pendientes: [], leidos: [EMMA] }, 1);
+    await screen.findByText("Ese libro ya no existe");
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 })),
+    );
+  });
+
+  test("tras «Reintentar» el foco pasa a «Cargando…» y después al encabezado", async () => {
+    const servidor = fetchPendiente();
+    render(<Lecturas />);
+    await fallarCarga(servidor, 1);
+    const reintentar = await screen.findByRole("button", { name: "Reintentar" });
+    reintentar.focus();
+    fireEvent.click(reintentar);
+    const cargando = await screen.findByRole("status");
+    await waitFor(() => expect(document.activeElement).toBe(cargando));
+    await responderCarga(servidor, 2, LISTAS, 1);
+    await screen.findByRole("heading", { name: "Pendientes" });
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("heading", { level: 1 })),
+    );
+  });
+
+  test("si la carga falla otra vez, el foco vuelve a «Reintentar»", async () => {
+    const servidor = fetchPendiente();
+    render(<Lecturas />);
+    await fallarCarga(servidor, 1);
+    fireEvent.click(await screen.findByRole("button", { name: "Reintentar" }));
+    await fallarCarga(servidor, 2);
+    const otra = await screen.findByRole("button", { name: "Reintentar" });
+    await waitFor(() => expect(document.activeElement).toBe(otra));
+  });
+
+  test("no le quita el foco al lector que ya se fue a otro botón", async () => {
+    const ubik = libro(3, "Ubik", "Philip K. Dick");
+    const servidor = await conDatos({ pendientes: [DUNE, ubik], leidos: [] }, 0);
+    const [primero, segundo] = botones("Marcar como leído") as HTMLButtonElement[];
+    (primero as HTMLButtonElement).focus();
+    fireEvent.click(primero as HTMLButtonElement);
+    (segundo as HTMLButtonElement).focus();
+    await responderCambio(servidor, "POST", 1, json({}));
+    await responderCarga(servidor, 2, { pendientes: [ubik], leidos: [] }, 0);
+    await waitFor(() => expect(botones("Marcar como leído")).toHaveLength(1));
+    expect(document.activeElement).toBe(botones("Marcar como leído")[0]);
   });
 });
