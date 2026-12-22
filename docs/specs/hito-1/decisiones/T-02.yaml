@@ -64,14 +64,14 @@ decisiones:
     por_que_no_escalo: "Ninguna otra tarea de hito-1.tareas.yaml los cita."
     decidido_por: agente
   - id: T-02-D8
-    decision: "No se restaura el foco del teclado tras un cambio: los botones se desactivan (como pide la tabla) y el foco pasa al documento."
-    motivo: "La tabla manda desactivar los botones; elegir a dónde mover el foco después es una decisión de interacción que la especificación no toma."
+    decision: "Los botones de las listas se desactivan con `aria-disabled` (no con `disabled`) y, cuando llegan los datos tras un cambio o un «Reintentar», el foco va al botón de ese libro (que puede estar ya en la otra lista) o, si ya no está, al encabezado. Tras «Reintentar», el foco pasa a «Cargando…» y de ahí a donde toque; no se le quita el foco a quien ya se movió a otro elemento."
+    motivo: "La revisión de la ronda 1 señaló que la primera versión (dejar que el foco pasara al documento) incumplía el criterio de diseno.md §Aspecto, «el foco se ve siempre». Con `aria-disabled` el botón pulsado conserva el foco mientras se guarda, sigue desactivado para las tecnologías de apoyo y no hace nada al pulsarlo, que es lo que pide la tabla."
     alternativas:
-      - "Mover el foco al encabezado de la lista o al mensaje al volver los datos."
-      - "Usar `aria-disabled` en lugar de `disabled` para no perder el foco."
+      - "Mantener `disabled` y mover el foco al encabezado de inmediato: el foco salta dos veces."
+      - "Dejar el foco en el documento (la versión anterior): incumple el criterio."
     impacto: bajo
     reversibilidad: reversible
-    por_que_no_escalo: "Todo se sigue pudiendo usar con el teclado (hay que volver a tabular); queda en el anexo para que Pedro lo mire en la validación a mano."
+    por_que_no_escalo: "Es la solución que el propio informe de revisión propone; no cambia la tabla de estados (los botones siguen sin hacer nada mientras se guarda) y se revierte cambiando un atributo."
     decidido_por: agente
   - id: T-02-D9
     decision: "No se añade a vite.config.ts un proxy de /api para `npm run dev`: la página se prueba con `npm run build` y `uv run mis-lecturas`, como dice la validación a mano del hito."
@@ -90,4 +90,13 @@ decisiones:
     impacto: bajo
     reversibilidad: reversible
     por_que_no_escalo: "`npm run build` y `typecheck` pasan con él."
+    decidido_por: agente
+  - id: T-02-D11
+    decision: "Los títulos se quedan en seminegrita (`font-weight: 600`)."
+    motivo: "El criterio pide que `<b>hola</b>` se vea como texto, con sus caracteres y sin interpretarse como HTML; el peso de la fuente es de aspecto y se aplica igual a todos los títulos, no a lo que escribe quien añade el libro."
+    alternativas:
+      - "Peso normal en los títulos, para que no haya duda al leer «sin negrita» al pie de la letra."
+    impacto: bajo
+    reversibilidad: reversible
+    por_que_no_escalo: "No contradice ningún criterio: el test comprueba que no se crea ningún elemento `b`. Si Pedro prefiere otro peso, es una línea de CSS."
     decidido_por: agente
