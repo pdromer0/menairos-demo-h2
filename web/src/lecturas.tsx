@@ -63,8 +63,8 @@ function enfocar(selector: string): boolean {
 /**
  * Keeps the focus on screen (diseno.md §Aspecto). The pressed button is `aria-disabled`, not
  * `disabled`, so it keeps the focus while the change is saved; when the data arrive its row may
- * be a new node in the other list (or gone), so the focus goes to that book's button, or to the
- * heading. Returns the function that says where the focus has to go. It never takes the focus
+ * be a new node in the other list (or gone), so the focus goes to that book's button, to
+ * «Reintentar» if the load failed, or to the heading. Returns the function that says where the focus has to go. It never takes the focus
  * from a reader who has moved to another element meanwhile.
  */
 function useFoco(estado: Estado): (destino: Destino) => void {
@@ -84,17 +84,17 @@ function useFoco(estado: Estado): (destino: Destino) => void {
     pendiente.current = null;
     const activo = document.activeElement;
     const sinFoco =
-      activo === null ||
-      activo === document.body ||
-      activo.matches('[aria-disabled="true"], [data-foco="cargando"]');
+      activo === null || activo === document.body || activo.matches('[data-foco="cargando"]');
     if (!sinFoco) {
       return;
     }
-    const selector =
-      destino.tipo === "libro" ? `button[data-libro="${destino.id}"]` : '[data-foco="reintentar"]';
-    if (!enfocar(selector)) {
-      enfocar('[data-foco="titulo"]');
-    }
+    // The first one that is on screen: the book's button, «Reintentar» (the load failed), the heading.
+    const selectores = [
+      destino.tipo === "libro" ? `button[data-libro="${destino.id}"]` : null,
+      '[data-foco="reintentar"]',
+      '[data-foco="titulo"]',
+    ];
+    selectores.some((selector) => selector !== null && enfocar(selector));
   }, [estado]);
   return (destino) => {
     pendiente.current = destino;

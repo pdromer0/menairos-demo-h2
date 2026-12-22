@@ -511,6 +511,17 @@ describe("el foco se ve siempre", () => {
     );
   });
 
+  test("si el cambio se guarda pero la nueva carga falla, el foco va a «Reintentar»", async () => {
+    const servidor = await conDatos();
+    const marcar = botones("Marcar como leído")[0] as HTMLButtonElement;
+    marcar.focus();
+    fireEvent.click(marcar);
+    await responderCambio(servidor, "POST", 1, json({}));
+    await fallarCarga(servidor, 2);
+    const reintentar = await screen.findByRole("button", { name: "Reintentar" });
+    await waitFor(() => expect(document.activeElement).toBe(reintentar));
+  });
+
   test("si la carga falla otra vez, el foco vuelve a «Reintentar»", async () => {
     const servidor = fetchPendiente();
     render(<Lecturas />);
